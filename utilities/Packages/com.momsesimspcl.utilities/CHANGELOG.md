@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.0](https://github.com/MomSesImSpcl/Unity-Handbook/compare/utilities-v6.0.0...utilities-v6.1.0) (2027-01-02)
+
+
+### Features
+
+* sound player, music, light and shader components, picture tools ([#155](https://github.com/MomSesImSpcl/Unity-Handbook/issues/155)) ([58a64c3](https://github.com/MomSesImSpcl/Unity-Handbook/commit/58a64c3cbb8c058b7dac744f8b2e6f74a4d183e8))
+
 ## [6.0.0](https://github.com/MomSesImSpcl/Unity-Handbook/compare/utilities-v5.1.2...utilities-v6.0.0) (2027-01-02)
 
 
