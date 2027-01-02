@@ -6,8 +6,9 @@ Unity 6.7 / URP 17.7. Start here for "make it look like ..." and for a scene tha
 Outside: [hours of the day](outdoor-hours.md), [weather](weather.md), [forest](forest-light.md), [city and neon](night-city-and-neon.md). Inside: [any room](baked-room.md), [day, shop, office](rooms.md), [evening at home](one-lamp-at-night.md), [fire and candles](firelight-rooms.md), [castle, church, cave](castle-church-dungeon.md), [dark but playable](dark-but-playable.md). [Characters, items](character-and-item.md), [boss](boss-arena.md). [2D](2d-light-moods.md). Color moods such as horror or fantasy: [looks](../post-processing-recipes/INDEX.md).
 
 ## 2. Run it
-Save the scene. Copy [LightLook.cs](../../templates/LightLook.cs) and [PostLook.cs](../../templates/PostLook.cs) into an `Editor` folder, and next to them:
+Save the scene. [`LightLook`](../../utilities/Packages/com.momsesimspcl.utilities/Editor/URP/LightLook.cs) and [`PostLook`](../../utilities/Packages/com.momsesimspcl.utilities/Editor/URP/PostLook.cs) come from the [package](../coding/reuse.md#code-from-the-package-and-without-it), 6.1 or newer. In an `Editor` folder:
 ```csharp
+using MomSesImSpcl.Utilities.URP.Editor;
 using UnityEditor;
 using UnityEngine;
 using static UnityEngine.Rendering.Universal.TonemappingMode;

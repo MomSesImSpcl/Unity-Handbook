@@ -3,8 +3,9 @@
 Unity 6.7 / URP 17.7. The numbers are starting points chosen by eye on a test scene, not engine defaults. [What was rendered and looked at](../../research/post-processing-authoring/coverage.md).
 
 ## A look (pages style-*)
-Copy [PostLook.cs](../../templates/PostLook.cs) into an `Editor` folder, then:
+With [`PostLook`](../../utilities/Packages/com.momsesimspcl.utilities/Editor/URP/PostLook.cs) from the [package](../coding/reuse.md#code-from-the-package-and-without-it), 6.1 or newer, in an Editor script:
 ```csharp
+using MomSesImSpcl.Utilities.URP.Editor;
 using static UnityEngine.Rendering.Universal.TonemappingMode;
 var look = new PostLook("Assets/Looks/Dark fantasy.asset");
 // lines from the recipe

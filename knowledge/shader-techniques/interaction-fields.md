@@ -66,7 +66,7 @@ For platformers and 2.5D games: grass, reeds, wheat, bushes, thousands of them.
 
 The array of actors above has no memory: a plant is straight again in the frame in which the character is gone. In a side view the ground is a line, so a **row of 256 numbers** is enough memory for all plants on the screen: one bend per 12.5 cm of ground, 32 m wide. C# lets every number swing like a spring, the vertex shader reads the number at the root of its plant. The cost depends on the 256 cells, not on the plants, and there is no object, collider or script per plant.
 
-Copy [PlantField.cs](../../templates/PlantField.cs) (one in the scene), [PlantStrip.cs](../../templates/PlantStrip.cs) (one per stretch of ground) and [PlantStrip.shader](../../templates/shaders/PlantStrip.shader). `field.Add(feet, 0.6f)` in `OnEnable` of every character, `field.Remove(feet)` in `OnDisable`.
+Use [`PlantField`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/Components/PlantField.cs) (one in the scene) from the [package](../coding/reuse.md#code-from-the-package-and-without-it), 6.1 or newer, and copy [PlantStrip.cs](../../templates/PlantStrip.cs) (one per stretch of ground) and [PlantStrip.shader](../../templates/shaders/PlantStrip.shader). `field.Add(feet, 0.6f)` in `OnEnable` of every character, `field.Remove(feet)` in `OnDisable`.
 
 ```csharp
 int i = Mathf.FloorToInt(x / CellSize) & 255;      // a place keeps its cell for good: nothing is moved when the camera moves, also left of 0
@@ -82,7 +82,7 @@ float x = rootWS.x / 0.125 - 0.5; int cell = (int)floor(x);
 float bend = lerp(CellBend(cell, rootWS.y), CellBend(cell + 1, rootWS.y), x - cell);   // LOAD_TEXTURE2D(_PlantField, int2(cell & 255, 0))
 ```
 
-- **The row repeats every 32 m**, so the view has to be narrower, or a plant 32 m beside the character bends with it: orthographic size below 9 at 16:9, below 6.8 at 21:9. Wider: 0.25 m per cell in PlantField.cs and in PlantStrip.shader gives 64 m.
+- **The row repeats every 32 m**, so the view has to be narrower, or a plant 32 m beside the character bends with it: orthographic size below 9 at 16:9, below 6.8 at 21:9. Wider: 0.25 m per cell in PlantStrip.shader and in a copy of PlantField.cs of your own gives 64 m.
 - **Clear the cells that come in** when the window moves, all of them after a jump of the camera. Otherwise plants on the right swing from a character who was on the left 32 m ago.
 - **The side is fixed when somebody enters a cell** and stays until all have left. With the sign of the distance alone, a plant flips over in the moment in which the character passes its root.
 - **Steps of at most 1/60 s.** With the damping at the start of the step (`speed -= speed * c * dt`), the held spring explodes below 25 fps; in the form above it stays calm. Exact at every step length: [springs](../coding/springs.md).

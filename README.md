@@ -129,18 +129,10 @@ optional/game-protection/        opt-in: protect a game against copying and leak
 AGENTS.md                        how to extend this repository (projects that use the plugin never load it)
 templates/package-overrides.md   template for a project's own package choices
 templates/project-docs/          project map, system page, decision, handover
-templates/shaders/               copy-ready URP shaders and ShaderPreview.cs, which renders a shader to pictures
-templates/EffectCapture.cs       Editor script that renders a particle prefab at several times into one picture
-templates/FeelCapture.cs         saves consecutive frames around a moment in Play mode as one picture, with frame times
-templates/PostLook.cs            Editor script that builds a look as a Volume Profile and takes a picture of it
-templates/LightLook.cs           Editor script that lights a scene in a few lines, with before and after picture
-templates/LightMotion.cs         flicker, pulse, flash, rotation and curves for lights
+templates/shaders/               copy-ready URP shaders
 templates/DayNight.cs            clock for sun, moon, sky colors, fog, street lamps
 templates/PostEffect*            own screen effect to copy: shader, Volume component, renderer feature
-templates/CachedLampShadows.*    shadows of lamps that never move, drawn once: component and shader
-templates/SoundPlayer.cs         sounds from cue assets (SoundCue.cs) with a voice pool; Music.cs, MusicPart.cs: music in step
-templates/UprightSprite.cs       2D character as an upright card in a 3D scene, with shadow; shader in shaders/
-templates/PlantField.cs          plants in a side view that bend and swing back; PlantStrip.cs, shader in shaders/
+templates/PlantStrip.cs          plants in a side view that bend and swing back, with PlantField of the package; shader in shaders/
 templates/RequestTests.cs        tests for your own requests from players and for data from outside
 templates/SaveFile.cs            save file with checksum and backup that survives a crash; AutoSave.cs writes it on a worker; SaveTests.cs
 templates/SaveParts.cs           several systems and the objects of a scene in one save: SavedWorld.cs, SavedObject.cs, SaveRegistry.cs, SaveBuildCheck.cs
@@ -192,7 +184,7 @@ production presets. Existing performance rules remain authoritative.
 
 Ask in everyday words ("make it snow", "the explosion looks flat"); Claude
 searches for the pages it needs. Effects are
-checked by eye with [EffectCapture.cs](templates/EffectCapture.cs), which renders a
+checked by eye with [EffectCapture](utilities/Packages/com.momsesimspcl.utilities/Editor/EffectCapture.cs), which renders a
 prefab at several times. What was tested: [coverage](research/particles/coverage.md).
 
 ### Looks and screen effects
@@ -201,7 +193,7 @@ For "make it look moodier", "the colours are washed out" or "the screen should g
 red when I am hit" there are [recipes](knowledge/post-processing-recipes/INDEX.md)
 and [creation pages](knowledge/post-processing-authoring/INDEX.md). A recipe
 gives light, fog and colour values that are visible, one own trait, and what to
-change if the picture is too much of something. [PostLook.cs](templates/PostLook.cs)
+change if the picture is too much of something. [PostLook](utilities/Packages/com.momsesimspcl.utilities/Editor/URP/PostLook.cs)
 builds a look and takes a picture, so the agent looks at the result and corrects
 it. Own effects start from the tested files `templates/PostEffect*`. What was
 rendered: [coverage](research/post-processing-authoring/coverage.md).
@@ -212,8 +204,8 @@ For "light this tavern", "make it a moonlit forest" or "my shadows look wrong" t
 are [lighting recipes](knowledge/lighting-recipes/INDEX.md): places, hours, weather,
 firelight, night cities, 2D moods, each with a code block whose values were rendered
 and looked at. One page gives the formula for how bright a lamp must be at which
-distance. [LightLook.cs](templates/LightLook.cs) sets the lights and saves a before and
-an after picture; [LightMotion.cs](templates/LightMotion.cs) and
+distance. [LightLook](utilities/Packages/com.momsesimspcl.utilities/Editor/URP/LightLook.cs) sets the lights and saves a before and
+an after picture; [LightMotion](utilities/Packages/com.momsesimspcl.utilities/Runtime/Components/LightMotion.cs) and
 [DayNight.cs](templates/DayNight.cs) move light while the game runs. What was
 rendered and what was not: [research](research/lighting-recipes/README.md).
 

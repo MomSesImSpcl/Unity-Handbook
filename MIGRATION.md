@@ -3,6 +3,17 @@
 From 2.27.0 on. Nothing older asks anything of you today; the
 [full list up to 3.13.1](https://github.com/MomSesImSpcl/Unity-Handbook/blob/v3.13.1/MIGRATION.md) is kept with that version.
 
+## Sixty-eighth follow-up: sound and picture tools are in the package
+
+3.18.0. Nothing to do for existing copies: they keep working. No page moved and no heading changed.
+
+- 16 scripts and one shader moved from `templates/` into the package `com.momsesimspcl.utilities` 6.1, where they are compiled and tested:
+  `SoundPlayer`, `SoundCue`, `Music`, `MusicPart`, `LightMotion`, `UprightSprite`, `PlantField`, `CardTilt`, `SpriteUvRect`, `UiEffectSize`, `FeelCapture`,
+  `EffectCapture`, `PostLook`, `LightLook`, `ShaderPreview`, `CachedLampShadows`. Shaders to change, such as `UprightSprite.shader`, stay templates.
+- If you replace your copies by the package, read [its migration page](utilities/Packages/com.momsesimspcl.utilities/MIGRATION.md) first. Components in scenes refer to
+  your copy, and the two `-executeMethod` names are longer now.
+- Without the package, or below Unity 6000.6: [how to copy a file from it](knowledge/coding/reuse.md#code-from-the-package-and-without-it).
+
 ## Sixty-seventh follow-up: CoreCLR figures for the coding pages
 
 3.17.0. No page moved and no heading changed.

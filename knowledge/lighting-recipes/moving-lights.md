@@ -3,7 +3,7 @@
 Unity 6.7 / URP 17.7. Two scripts, both for Play mode. They change only values of lights that exist; lamps stay Realtime (a baked lamp cannot move).
 
 ## Flicker, flash, pulse, beacon
-[LightMotion.cs](../../templates/LightMotion.cs) on the Light. Its intensity in the Inspector stays the average.
+[`LightMotion`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/Components/LightMotion.cs) from the [package](../coding/reuse.md#code-from-the-package-and-without-it), 6.1 or newer, on the Light. Its intensity in the Inspector stays the average.
 
 | Effect | Flicker | Speed | Sway | Curve (0 to 1), Seconds, Loop | Turn |
 | --- | --- | --- | --- | --- | --- |

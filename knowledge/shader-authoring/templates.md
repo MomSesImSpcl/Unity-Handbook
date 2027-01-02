@@ -9,20 +9,20 @@ Unity 6.7 / URP 17.7. The files lie in the folder `templates/shaders/` of **this
 | Toon with rim and outline | [UrpToon.shader](../../templates/shaders/UrpToon.shader) | `SurfaceColor`, `Tone` | `_ShadeColor`, `_OutlineWidth` pixels; Depth Priming off |
 | Sprite: flash, outline, dissolve | [UrpSprite.shader](../../templates/shaders/UrpSprite.shader) + noise | `EffectColor(uv, local, tint)` | `_FlashAmount`, `_Dissolve`; Mesh Type Full Rect |
 | Particle: smoke to glow, soft fade | [UrpParticle.shader](../../templates/shaders/UrpParticle.shader) | `EffectColor(input)` | `_Additive` 0 smoke, 1 glow; `_SoftDistance` needs the [scene depth](../shader-techniques/depth.md) |
-| uGUI Image: button, bar, panel | [UguiEffect.shader](../../templates/shaders/UguiEffect.shader) + noise + `UiEffectSize.cs` | `EffectColor(local, image)` | `_Fill` 0 to 1, `_Radius`, `_BorderWidth` in UI units |
-| 2D character or tree as a card in a 3D scene | [UprightSprite.shader](../../templates/shaders/UprightSprite.shader) + [UprightSprite.cs](../../templates/UprightSprite.cs) | `SpriteColor(uv)`, `CardRightWS()` | quad with the pivot at the feet |
-| Plants in a side view | [PlantStrip.shader](../../templates/shaders/PlantStrip.shader) + [PlantField.cs](../../templates/PlantField.cs), [PlantStrip.cs](../../templates/PlantStrip.cs) | `Frag`, wind in `Vert` | draws without light in both renderers |
+| uGUI Image: button, bar, panel | [UguiEffect.shader](../../templates/shaders/UguiEffect.shader) + noise + `UiEffectSize` | `EffectColor(local, image)` | `_Fill` 0 to 1, `_Radius`, `_BorderWidth` in UI units |
+| 2D character or tree as a card in a 3D scene | [UprightSprite.shader](../../templates/shaders/UprightSprite.shader) + [`UprightSprite`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/Components/UprightSprite.cs) | `SpriteColor(uv)`, `CardRightWS()` | quad with the pivot at the feet |
+| Plants in a side view | [PlantStrip.shader](../../templates/shaders/PlantStrip.shader) + [`PlantField`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/Components/PlantField.cs), [PlantStrip.cs](../../templates/PlantStrip.cs) | `Frag`, wind in `Vert` | draws without light in both renderers |
 | Whole screen | [UrpFullscreen.shader](../../templates/shaders/UrpFullscreen.shader) | `EffectColor(uv)`, read with `SampleSource(uv)` | Full Screen Pass Renderer Feature, Fetch Color Buffer on |
 
-**Helpers**
+**Helpers.** The C# ones come from the [package](../coding/reuse.md#code-from-the-package-and-without-it), 6.1 or newer.
 
 | File | Use |
 | --- | --- |
 | [ShaderNoise.hlsl](../../templates/shaders/ShaderNoise.hlsl) | copy next to the shader. `ValueNoise`, `GradientNoise`, `Voronoi`, `Fbm`, `SdCircle`, `SdRoundedBox`, `SdSegment`, `SdStar`, `SdSmoothUnion`, `SdfFill`. `Fbm` stays near 0.5; spread it: `saturate(Fbm(p, 4, 0.5) * 1.8 - 0.4)` |
-| [UiEffectSize.cs](../../templates/shaders/UiEffectSize.cs) | on the Image; writes `_RectSize`, `_SpriteRect`. Animate with `SetFloat(id, value)`, never through the material asset |
-| [SpriteUvRect.cs](../../templates/shaders/SpriteUvRect.cs) | on the SpriteRenderer when the sprite comes from a sheet or atlas; writes `_SpriteRect` |
-| [CardTilt.cs](../../templates/shaders/CardTilt.cs) | on a card. Call `SetPointer(Vector2)` with -1 to 1, zero when the pointer leaves. Writes `_Tilt`, the view slope (0.21 at 12 degrees), called `s` in [card foil](../shader-recipes/card-foil.md) |
-| [ShaderPreview.cs](../../templates/shaders/ShaderPreview.cs) | in an Editor folder; [renders the result](validation.md) |
+| [`UiEffectSize`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/Components/UiEffectSize.cs) | on the Image; writes `_RectSize`, `_SpriteRect`. Animate with `SetFloat(id, value)`, never through the material asset |
+| [`SpriteUvRect`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/Components/SpriteUvRect.cs) | on the SpriteRenderer when the sprite comes from a sheet or atlas; writes `_SpriteRect` |
+| [`CardTilt`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/Components/CardTilt.cs) | on a card. Call `SetPointer(Vector2)` with -1 to 1, zero when the pointer leaves. Writes `_Tilt`, the view slope (0.21 at 12 degrees), called `s` in [card foil](../shader-recipes/card-foil.md) |
+| [`ShaderPreview`](../../utilities/Packages/com.momsesimspcl.utilities/Editor/URP/ShaderPreview.cs) | editor tool; [renders the result](validation.md) |
 
 **Change first**: 1. the effect function. 2. Delete unused example properties in all places (`Properties`, `CBUFFER`, code). 3. Colors and sizes after the first render.
 

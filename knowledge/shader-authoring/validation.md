@@ -2,9 +2,9 @@
 
 Unity 6.7 / URP. Open before you call a shader finished. Code that compiles says nothing about the look. Never describe a look as checked without having opened a picture of it.
 
-**1. Render.** Copy `ShaderPreview.cs` ([templates](templates.md)) into an `Editor` folder. It draws one material on a test shape and writes a sheet to `Logs/ShaderPreview/<name>.png` plus a `.txt` with the compile messages.
+**1. Render.** [`ShaderPreview`](../../utilities/Packages/com.momsesimspcl.utilities/Editor/URP/ShaderPreview.cs) from the [package](../coding/reuse.md#code-from-the-package-and-without-it), 6.1 or newer, draws one material on a test shape and writes a sheet to `Logs/ShaderPreview/<name>.png` plus a `.txt` with the compile messages.
 
-- Editor closed: `Unity -batchmode -projectPath <project> -executeMethod ShaderPreview.RenderFromCommandLine -material Assets/Foil.mat -shape Card -logFile <log>`. Never with `-nographics`. Exit code 1 = error, read the `.txt` and the log. Editor version: `ProjectSettings/ProjectVersion.txt`.
+- Editor closed: `Unity -batchmode -projectPath <project> -executeMethod MomSesImSpcl.Utilities.URP.Editor.ShaderPreview.RenderFromCommandLine -material Assets/Foil.mat -shape Card -logFile <log>`. Never with `-nographics`. Exit code 1 = error, read the `.txt` and the log. Editor version: `ProjectSettings/ProjectVersion.txt`.
 - Editor open: a second Unity cannot open the same project. Ask the user to select the material and choose **Assets > Render Shader Preview**, or call `ShaderPreview.Render(material)` through an Editor connection if you have one.
 - One-shot effect: `-times 0,0.3,0.6,1 -property _Dissolve`. Tilt and foil: `-yaws 0,20,40`. Shapes: `Quad`, `Sphere`, `Cube`, `Card`, `UguiImage`, `Sprite`.
 - Particle System prefab: [effect capture](../particle-authoring/render-check.md). Full-screen effect: Game view only.

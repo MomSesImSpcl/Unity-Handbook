@@ -16,9 +16,11 @@ Not `AudioSource.PlayClipAtPoint`: it creates and destroys an object with every 
 
 ## A sound cue asset and a player with a voice pool
 
-Copy [SoundCue.cs](../../templates/SoundCue.cs) and [SoundPlayer.cs](../../templates/SoundPlayer.cs). The cue is an asset with clips, volume, spread, cooldown, number of voices, range and mixer group. The player is one component in the first scene, handed to its users like every [shared system](../coding/shared-access.md). The object with the AudioListener comes with the level, so it hands itself over in `OnEnable`: `sounds.Listener = transform`.
+Use [`SoundCue`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/Data/SoundCue.cs) and [`SoundPlayer`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/Components/SoundPlayer.cs) from the [package](../coding/reuse.md#code-from-the-package-and-without-it), 6.1 or newer. The cue is an asset with clips, volume, spread, cooldown, number of voices, range and mixer group. The player is one component in the first scene, handed to its users like every [shared system](../coding/shared-access.md). The object with the AudioListener comes with the level, so it hands itself over in `OnEnable`: `sounds.Listener = transform`.
 
 ```csharp
+using MomSesImSpcl.Utilities;
+
 [SerializeField] private SoundCue _step, _beam;
 
 _sounds.Play(_step, foot.position);                                     // and forget it

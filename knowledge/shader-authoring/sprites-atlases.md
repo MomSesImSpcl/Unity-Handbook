@@ -10,7 +10,7 @@ Unity 6.7 / URP 17.7. Open for the host rules: which target, tint, flip, light, 
 | normal 2D light | Sprite Lit | needs the 2D Renderer and a Light 2D, otherwise black |
 | light bands, emission in the dark | Sprite Custom Lit | you add the light with **Sample Light Texture** (Input > 2D): [sprite lighting](../shader-recipes/sprite-lighting.md) |
 
-**Handwritten**: copy `UrpSprite.shader` with `SpriteUvRect.cs` ([templates](templates.md)).
+**Handwritten**: copy `UrpSprite.shader` and use `SpriteUvRect` ([templates](templates.md)).
 
 **Texture**: the property needs the Reference name `_MainTex`; the SpriteRenderer fills it. Secondary textures `_NormalMap` and `_MaskTex` are assigned in the Sprite Editor > Secondary Textures and must have the same layout as the sprite.
 
@@ -36,7 +36,7 @@ output.color = input.color * _Color * unity_SpriteColor;
 | Sprite Atlas: Allow Rotation off, Tight Packing off | the local 0 to 1 rectangle is only then true |
 | Alpha Is Transparency on | no dark or white fringe |
 
-**Values per sprite**: `MaterialPropertyBlock`, or an own `new Material`; for one number or a small packed color `spriteRenderer.SetShaderUserValue(uint)` (namespace `UnityEngine.U2D`), read as `unity_RendererUserValue`. Every animation frame has another rect in the atlas; `SpriteUvRect.cs` follows it.
+**Values per sprite**: `MaterialPropertyBlock`, or an own `new Material`; for one number or a small packed color `spriteRenderer.SetShaderUserValue(uint)` (namespace `UnityEngine.U2D`), read as `unity_RendererUserValue`. Every animation frame has another rect in the atlas; `SpriteUvRect` follows it.
 
 **What goes wrong**
 - Neighbor sprites appear at the edge: a sample left the sprite's rect; clamp alpha to `_SpriteRect` as the template does.
