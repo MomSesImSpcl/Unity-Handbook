@@ -1,14 +1,14 @@
 # Libraries for logs, CSV, file reads, compression: ZLogger, CsvHelper, Unio, Utf8StreamReader, NativeCompressions
 
-For code with one of these libraries. Which library for which job: [libraries](libraries.md#picks). Suggest a library in one line with why; add it only after the user says yes. Figures come from Windows x64 players: CSV, whole-file reads and compression from 6000.7.1f1, the others from Unity 6.6 ([numbers](../../numbers/libraries.md)).
+For code with one of these libraries. Which library for which job: [libraries](libraries.md#picks). Suggest a library in one line with why; add it only after the user says yes. Figures come from Windows x64 players of Unity 6000.7.1f1 ([numbers](../../numbers/libraries.md)).
 
 ## Logs: ZLogger
 
 For file or structured logs that would otherwise be built as strings; hot-path dev logs stay behind a `[Conditional]` method: [log calls](garbage.md#log-calls).
 
-- **Set-up**: Unity 2022.2+ (source generator 2022.3.12f1+); `csc.rsp` `-langVersion:10`, NuGetForUnity, CsprojModifier. The API is interpolated-string handlers only, so every calling assembly needs C# 10 (CS8773 at C# 9). `[ZLoggerMessage]` methods need C# 11 and allocate 224 B per call on Mono.
-- **Not 0 B on Unity**: the enabled path allocates 96 B per call on Mono and 32 B on IL2CPP (boxed log-state struct), the Unity sink builds a `string` per message for `Debug.Log`, and on netstandard each enabled call hashes the literal text for its template lookup; the disabled path is free. Holes with a `double`, `float`, `DateTime` or enum allocate 64-88 B each, and custom numeric formats throw (Utf8StringInterpolation).
-- **Set `PrettyStacktrace = false`** where the Unity sink stays on: with the default `true` it builds a `StackTrace` per message (63-333 µs on Mono, 66 µs on IL2CPP, about 3.8 KB), because it reads Unity's stack-trace settings once at startup.
+- **Set-up**: Unity 2022.2+ (source generator 2022.3.12f1+); `csc.rsp` `-langVersion:10`, NuGetForUnity, CsprojModifier. The API is interpolated-string handlers only, so every calling assembly needs C# 10 (CS8773 at C# 9). `[ZLoggerMessage]` methods need C# 11 and allocate on each call on Mono.
+- **Not 0 B on Unity**: the enabled path allocates on each call (boxed log-state struct), the Unity sink builds a `string` per message for `Debug.Log`, and on netstandard each enabled call hashes the literal text for its template lookup; the disabled path is free. Holes with a `double`, `float`, `DateTime` or enum allocate too, and custom numeric formats throw (Utf8StringInterpolation).
+- **Set `PrettyStacktrace = false`** where the Unity sink stays on: with the default `true` it builds a `StackTrace` per message, which is slow and allocates, because it reads Unity's stack-trace settings once at startup.
 - **Release players**: the Unity sink still writes through Unity's debug log. Hot-path dev logs stay stripped only in non-development players: Development players define `DEBUG`.
 - Utf8StringInterpolation (ZString's UTF-8 successor) reaches Unity only through ZLogger; for UTF-16 text see [string system](text.md#show-numbers-and-composed-text).
 
@@ -27,8 +27,8 @@ Measured in 6000.7.1f1 IL2CPP and CoreCLR players, files in the OS cache, so no 
 
 ## Text files line by line: Utf8StreamReader
 
-- UTF-8 lines 3.6x (Mono) and 1.6x (IL2CPP) faster than `StreamReader.ReadLine`, 0 B per line. .NET Standard 2.1; NuGetForUnity.
-- **Not for everything**: `ReadToEnd` is only 1.3-1.4x faster and allocates more; its char-line reader is slower than `StreamReader` on Mono.
+- Reads UTF-8 lines faster than `StreamReader.ReadLine` on Mono and IL2CPP, 0 B per line. .NET Standard 2.1; NuGetForUnity.
+- **Not for everything**: `ReadToEnd` gains less and allocates more; its char-line reader is slower than `StreamReader` on Mono.
 - Each reader rents 64 KB from `ArrayPool<byte>.Shared`: re-allocated after every GC on Mono, after some GCs in IL2CPP Windows x64 players, never in CoreCLR ones ([limits](garbage.md#arraypooltshared)).
 
 ## Compression: NativeCompressions

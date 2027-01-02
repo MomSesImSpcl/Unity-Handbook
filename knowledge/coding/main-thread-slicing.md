@@ -24,8 +24,8 @@ The 4 ms is an example: as a recommended default, derive the slice from the [fra
 ## Background threads
 
 - **Background threads**: computation that calls no main-thread-only API can be thrown onto the thread pool with `Task.Run` or Unity 6's `Awaitable.BackgroundThreadAsync()`, then switched back with `Awaitable.MainThreadAsync()` to apply the result. This work competes with the job worker threads for the same cores: Unity's thread pool sizes itself to every core and ignores the job workers.
-- Neither route is free from the main thread: each `BackgroundThreadAsync()` switch is an unpooled `Task.Run` that copies the main-thread context (`MainThreadAsync()` back adds about nothing), and `Task.Run` copies the execution and synchronization context: about 1 kB of garbage per call ([numbers](../../numbers/jobs.md#taskrun-against-jobs)). Fine for coarse work (one switch per load or request); for per-frame or per-item work use jobs, or queue with `ThreadPool.UnsafeQueueUserWorkItem` or inside `ExecutionContext.SuppressFlow()`.
-- **Many small units**: jobs, not `Task.Run`: at 1,000 units jobs were several times faster and allocated nothing, while each task allocated about 1.1 kB ([numbers](../../numbers/jobs.md#taskrun-against-jobs)).
+- Neither route is free from the main thread: each `BackgroundThreadAsync()` switch is an unpooled `Task.Run` that copies the main-thread context (`MainThreadAsync()` back adds about nothing), and `Task.Run` copies the execution and synchronization context, which makes garbage on every call. Fine for coarse work (one switch per load or request); for per-frame or per-item work use jobs, or queue with `ThreadPool.UnsafeQueueUserWorkItem` or inside `ExecutionContext.SuppressFlow()`.
+- **Many small units**: jobs, not `Task.Run`: they are faster and allocate nothing, while each task allocates.
 - On Web there are no managed threads: an awaited `Task.Run` never starts and never continues, without an error, and blocking on it freezes the page. Use `Awaitable` without parallelism, or Burst jobs.
 
 ## Lower rate

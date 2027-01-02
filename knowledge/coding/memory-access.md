@@ -1,37 +1,37 @@
 # Memory access: random lookups, prefetch, index or reference, strides, buffer offsets, code cache
 
-For loops that jump through memory instead of walking one array from start to end. Layout first: [data layout](data-layout.md). All figures are from Windows x64 players on a Haswell-E desktop CPU, those for CoreCLR from 6000.7.1f1 ([numbers](../../numbers/coreclr-il2cpp.md#links-strides-and-offsets)).
+For loops that jump through memory instead of walking one array from start to end. Layout first: [data layout](data-layout.md). All figures are from 6000.7.1f1 Windows x64 players on a Haswell-E desktop CPU ([numbers](../../numbers/coreclr-il2cpp.md#links-strides-and-offsets)).
 
 ## Links between elements: index or reference
 
-- An `int` index into a struct array beat a class reference past L2 on every backend: 1.2-2.2x in random order; in allocation order 1.1x on Mono, 1.2x on CoreCLR and about 3x on IL2CPP ([numbers](../../numbers/memory-access.md#links-between-elements)). In L1 a class node is the faster link: a walk over 512 nodes took 2.3x as long by index on CoreCLR and 1.5x on IL2CPP (6000.7.1f1); on Mono class nodes won there only in allocation order (1.8x).
+- An `int` index into a struct array beat a class reference past L2 on every backend: 1.7x on CoreCLR and 2.2x on IL2CPP in random order, 1.2x and 2.9x in allocation order. In L1 a class node is the faster link: a walk over 512 nodes took 2.3x as long by index on CoreCLR and 1.5x on IL2CPP; on Mono class nodes won there only in allocation order.
 - Untimed on Apple, whose cores speed up reference chasing, not index walks.
-- **Packed indices**: `ushort` was as fast as `int` on CoreCLR and IL2CPP or faster. A 24-bit index read with `Unsafe.ReadUnaligned<uint>` plus a mask cost 1.1-1.2x an `int` index on IL2CPP, 1.5x on CoreCLR but 5.5-6.2x on Mono (three byte loads 1.8-1.9x).
+- **Packed indices**: `ushort` was as fast as `int` on CoreCLR and IL2CPP or faster. A 24-bit index read with `Unsafe.ReadUnaligned<uint>` plus a mask cost about the same as an `int` index on IL2CPP and 1.5x on CoreCLR. On Mono it was slower than an `int` index, and three byte loads were cheaper.
 
 ## Many independent random lookups in Burst
 
-For a frame that performs many independent random lookups (hash probes, tree descents, spatial-grid queries for many agents) over data beyond L2. Tested with Burst 2.0.0, AVX2, one thread, on tables of 1 to 256 MB; smaller tables not timed ([numbers](../../numbers/memory-access.md#batched-lookups)).
+For a frame that performs many independent random lookups (hash probes, tree descents, spatial-grid queries for many agents) over data beyond L2. Tested with Burst 2.0.0, AVX2, one thread, on tables of 1 to 256 MB; smaller tables not timed.
 
 - **Batch independent lookups**: advance a batch of queries one step each per iteration, with per-lane state in local variables, instead of finishing one query before starting the next. The core overlaps independent misses; a dependent chain exposes each one.
-- **Batch size**: 16 queries at a time were the fastest batch from 8 MB on (32 were 2-8% slower there); at 1 MB 32 were faster still. 16 at a time ran 4.4x faster than one at a time with 1-8 MB tables, 2.4x at 64 MB and 1.75x at 256 MB.
+- **Batch size**: 16 queries at a time were the fastest batch for large tables; for the smallest one, 32 were faster still. The gain over one at a time shrinks as the table grows.
 
 ## Prefetch in Burst
 
-- **Default: leave prefetch out.** Exceptions that the figures below show: batches of 4 or 8 lanes, independent lookups with a heavy body, a bare lookup body over a table far beyond the cache.
+- **Default: leave prefetch out.** Exceptions, described below: batches of 4 or 8 lanes, independent lookups with a heavy body, a bare lookup body over a table far beyond the cache.
 - **`Common.Prefetch`** in Burst (`Unity.Burst.Intrinsics`): `Common.Prefetch(pointer, ReadWrite, Locality)` compiles to `prefetcht0`/`t1`/`t2`/`nta` by locality on X64_SSE4 and AVX2 (the write hint gives the same instructions as a read, never `prefetchw`) and to `prfm` on ARM64; which cache level each hint fills differs by microarchitecture.
-- **With batched lookups**: batch first, and with 16 lanes leave prefetch out: from 8 MB on it slowed them by 7-12% (at 1 MB it helped, 1.11x). A prefetch of each lane's next address one round ahead helped batches of 4 lanes (at least 1.13x) and 8 lanes (at least 1.06x).
-- **With independent lookups and a heavy body** (`acc += Mix(T[Idx[i]])`, a 12-step dependent body, prefetching `T + Idx[i + d]`): at least 2x faster at the best distance `d`, 4 elements ahead for a 4 MB (L3-resident) table and 8-16 for a 256 MB one. Distance 1 gave about half of the time saved; 64 was slower than 4 at 4 MB ([numbers](../../numbers/memory-access.md#prefetch-distance); Mono player only, IL2CPP not timed).
-- **With a bare lookup-and-add body**: `HighTemporalLocality` gained nothing at any distance. `NoTemporalLocality` gained 8-10% at 256 MB and nothing at 4 MB, so leave prefetch out except for tables far beyond the cache.
+- **With batched lookups**: batch first, and with 16 lanes leave prefetch out: it slowed them, except with the smallest table. A prefetch of each lane's next address one round ahead helped batches of 4 and 8 lanes.
+- **With independent lookups and a heavy body** (`acc += Mix(T[Idx[i]])`, a 12-step dependent body, prefetching `T + Idx[i + d]`): faster at the best distance `d`, which is a few elements ahead for an L3-resident table and more for one in DRAM. Distance 1 gave only part of the time saved, and a distance that is too large loses again.
+- **With a bare lookup-and-add body**: `HighTemporalLocality` gained nothing at any distance. `NoTemporalLocality` gained over a table far beyond the cache and nothing over an L3-resident one, so leave prefetch out except for tables far beyond the cache.
 - So prefetch paid only when the body left misses exposed, placed several iterations ahead (more for DRAM-resident than for L3-resident data). In other loop shapes leave it out: it can slow the code down. If you time one, keep a prefetch only when it gains.
 
 ## Power-of-two strides and row widths
 
-- Pad power-of-two row widths and chunk strides that a loop walks across rows (down a column) when the touched lines fit L1 or L2. Such strides cost while the touched lines would fit a cache level: every 256th against every 257th `int` cost 3.4-4x over 32 KB of lines, 1.8x over 128 KB and nothing past L2 (Windows x64 Mono and IL2CPP Master players, 32 KB L1D and 256 KB L2; IL2CPP Release not timed; [numbers](../../numbers/memory-access.md#strides-and-offsets)); on CoreCLR 3.1x and 2.1x.
-- Binary search over 2^20 elements cost 1.10-1.15x as much as over 2^20 + 123.
+- Pad power-of-two row widths and chunk strides that a loop walks across rows (down a column) when the touched lines fit L1 or L2. Such strides cost while the touched lines would fit a cache level: every 256th against every 257th `int` cost 2.0x on IL2CPP and 3.1x on CoreCLR over 32 KB of lines, 1.6x and 2.1x over 128 KB (32 KB L1D and 256 KB L2; [numbers](../../numbers/coreclr-il2cpp.md#links-strides-and-offsets)), and nothing past L2. They cost time on Mono too.
+- Binary search over 2^20 elements was slower than over 2^20 + 123.
 
 ## Two buffers read and written in step
 
-- Keep buffers read and written in step off small positive offsets: in a forward `dst[i] = f(src[i])` loop a destination 4-16 bytes after the source modulo 4 KB cost 12-20% on Mono and IL2CPP and about 28% on CoreCLR and IL2CPP in 6000.7.1f1 (4K aliasing). Equal offsets and offsets of 64 bytes or more cost nothing; other loop shapes not timed ([numbers](../../numbers/memory-access.md#strides-and-offsets)).
+- Keep buffers read and written in step off small positive offsets: in a forward `dst[i] = f(src[i])` loop a destination 4-16 bytes after the source modulo 4 KB cost time on every backend (4K aliasing), about 28% on CoreCLR and IL2CPP at 8 bytes. Equal offsets and offsets of 64 bytes or more cost nothing; other loop shapes not timed ([numbers](../../numbers/coreclr-il2cpp.md#links-strides-and-offsets)).
 - Unity's allocators (managed arrays on IL2CPP and Mono, not on CoreCLR) put equal-size buffers at equal offsets modulo 4 KB (managed arrays of 2-4 KB, `UnsafeUtility.Malloc`, `NativeArray` Persistent and Temp; not TempJob), so two whole buffers of equal size from one of these allocators, walked from index 0, are fine. A destination slice that starts 4-16 bytes further in than the source slice is not.
 
 ## Code cache

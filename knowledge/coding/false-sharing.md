@@ -4,7 +4,7 @@ When multiple threads write **different variables within the same 64-byte cache 
 
 ## When to pad
 
-- The parallel version ends up slower than the serial one only with atomics or fences: pad slots written with `Interlocked` on any backend (about 6x with 4 threads on CoreCLR) or with `Volatile.Write` on IL2CPP (7x). Plain stores, and volatile stores on CoreCLR and Mono, barely changed ([numbers](../../numbers/coreclr-il2cpp.md#false-sharing)): the plain `counts[i]++` below cost 1.1-1.5x in Mono and IL2CPP Release players, and Burst keeps that loop's slot in a register and writes it once; threads on the two halves of one core (hyper-threading) showed no effect ([numbers](../../numbers/jobs.md#false-sharing)).
+- The parallel version ends up slower than the serial one only with atomics or fences: pad slots written with `Interlocked` on any backend (about 6x with 4 threads on CoreCLR) or with `Volatile.Write` on IL2CPP (7x). Plain stores, and volatile stores on CoreCLR and Mono, lost less ([numbers](../../numbers/coreclr-il2cpp.md#false-sharing)): the plain `counts[i]++` below cost 1.1x on CoreCLR and 1.8x on IL2CPP, and Burst keeps that loop's slot in a register and writes it once; threads on the two halves of one core (hyper-threading) showed no effect.
 - Pad only data that different threads write at high rates (per-thread counters, queue indices, per-worker accumulators); elsewhere padding wastes memory and cache, and per-thread accumulation merged once avoids the problem.
 
 ```csharp
@@ -29,6 +29,6 @@ PaddedLong[] counts = new PaddedLong[9];   // slot 0 stays unused: it shares a l
 ## Statics and small objects
 
 - The Boehm heap of IL2CPP and Mono hands out small objects 32 bytes apart, also when two threads allocate at the same moment, so separate counter objects do not separate their lines.
-- Mono and IL2CPP keep a class's statics in one small block next to other runtime allocations; IL2CPP places the blocks of small classes 16 bytes apart in one line, so separate unpadded holder classes cost as much as one class (Mono's blocks happened to land on separate lines, not guaranteed; [numbers](../../numbers/jobs.md#false-sharing)). On IL2CPP volatile reads and writes fence, so they false-share like atomics (not on CoreCLR and Mono). Where CoreCLR places statics was not checked.
-- Give each static that several threads write its own holder class whose static is a padded explicit-layout struct (size 128, value at offset 64), and keep it out of classes whose other statics are read on hot paths: a `Volatile.Read` loop beside a contended counter in one class ran about 4 to 5 times slower.
+- Mono and IL2CPP keep a class's statics in one small block next to other runtime allocations; IL2CPP places the blocks of small classes 16 bytes apart in one line, so separate unpadded holder classes cost as much as one class (Mono's blocks happened to land on separate lines, not guaranteed). On IL2CPP volatile reads and writes fence, so they false-share like atomics (not on CoreCLR and Mono). Where CoreCLR places statics was not checked.
+- Give each static that several threads write its own holder class whose static is a padded explicit-layout struct (size 128, value at offset 64), and keep it out of classes whose other statics are read on hot paths: a `Volatile.Read` loop beside a contended counter in one class ran slower.
 - Statics written once and then only read need no padding.

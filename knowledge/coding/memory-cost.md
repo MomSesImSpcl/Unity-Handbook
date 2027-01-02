@@ -20,9 +20,9 @@ For estimating the memory of many objects and choosing between managed and nativ
 
 ## Allocating a small object
 
-- **No inline pointer bump** (that is CoreCLR's): on Mono and IL2CPP every `new` calls into bdwgc 7.7.0, which pops a size-class free list (16-byte granules on 64-bit) under one global allocation lock, with no thread-local allocation. Unity's cost per allocation is not measured.
+- **No inline pointer bump** (that is CoreCLR's): on Mono and IL2CPP every `new` calls into bdwgc 7.7.0, which pops a size-class free list (16-byte granules on 64-bit) under one global allocation lock, with no thread-local allocation. A small class cost 44 ns on IL2CPP against 7 ns on CoreCLR ([numbers](../../numbers/coreclr-il2cpp.md#boxing-and-generic-code)).
 - The cost is uneven (a refill can sweep a block and, in incremental mode, do marking work), and threads allocating at once serialize; then come the collection and heap fragmentation.
-- **Reference stores**: with Incremental GC on (the default) every reference stored into the heap runs a write barrier, about 13 ns on Mono and 9 ns on IL2CPP ([GC strategy](gc-strategy.md)).
+- **Reference stores**: with Incremental GC on (the default) every reference stored into the heap runs a write barrier: such a store took 9-10 ns on IL2CPP, an `int` store 0.6-1.5 (6000.7.1f1; [numbers](../../numbers/coreclr-il2cpp.md#reference-stores), [GC strategy](gc-strategy.md)).
 
 ## Garbage collection cycles
 
@@ -31,6 +31,6 @@ For estimating the memory of many objects and choosing between managed and nativ
 
 ## Native allocations from C#
 
-- **Cost per allocation** (choose the allocator by lifetime, not by these figures: [allocators](jobs-containers.md#allocators)): 256 B `UnsafeUtility.Malloc` in Windows x64 Mono and IL2CPP players (no Burst): `Temp` 15-31 ns with no extra cost past 4 MB on the main thread or 256 KB in a job (which may have run on the main thread), `Persistent` 23-40 ns, `TempJob` about 140 ns; where C# `Temp` overflows is open.
+- **Cost per allocation** (choose the allocator by lifetime, not by cost: [allocators](jobs-containers.md#allocators)): for a 256 B `UnsafeUtility.Malloc` in Windows x64 Mono and IL2CPP players (no Burst) `TempJob` was slower than `Temp` and `Persistent`. `Temp` showed no extra cost past 4 MB on the main thread or 256 KB in a job (which may have run on the main thread); where C# `Temp` overflows is open.
 - **Across threads**: Unity 6.6 players embed mimalloc 3.3 (a Memory Settings toggle; which C# allocators reach it was not traced): one heap per thread, and a free from another thread is one atomic push. Allocating on one thread and freeing on another is lock-free, but the freed memory is reused only when the owning thread allocates again in that size class.
 - **Settings**: block sizes stand in Project Settings > Memory Settings or `-memorysetup-*`, tuned from the `-log-memory-performance-stats` exit report. Per Unity's docs the async-load job allocator can keep up to 512 MB.

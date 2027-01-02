@@ -1,13 +1,13 @@
 # Division, modulo and reciprocals: cost and replacements
 
-For `/` and `%` per element, ring indexes, modular sums, `1f / d`, `math.rcp` and `math.rsqrt` in managed and Burst loops. The nanoseconds behind the factors are from Unity 6.6 Windows x64 players on a Haswell-E core ([numbers](../../numbers/loops.md#loop-transforms)); newer cores divide faster, so the ratios shrink there. CoreCLR: 6000.7.1f1 on the same CPU ([numbers](../../numbers/coreclr-il2cpp.md#division-and-vector3)). The cycle counts per core come from vendor and third-party hardware tables (latency, throughput), not from timings in Unity.
+For `/` and `%` per element, ring indexes, modular sums, `1f / d`, `math.rcp` and `math.rsqrt` in managed and Burst loops. The factors are from 6000.7.1f1 Windows x64 players on a Haswell-E core ([numbers](../../numbers/coreclr-il2cpp.md#division-and-vector3)); newer cores divide faster, so the ratios shrink there. The cycle counts per core come from vendor and third-party hardware tables (latency, throughput), not from timings in Unity.
 
 ## What to write instead
 
-- **Ring index**: `idx++; if (idx == n) idx = 0;` instead of `(idx + 1) % n` (5.5-8.4x faster, about 14x on CoreCLR; on IL2CPP MSVC turns the reset into a `cmov` chain). Power-of-two sizes with a mask need no divide on any core.
-- **Modular sum**: a conditional subtract (3.4-6.5x), or a `long` reduced once after the loop (10-16x, 20x on CoreCLR).
+- **Ring index**: `idx++; if (idx == n) idx = 0;` instead of `(idx + 1) % n` (5x faster on IL2CPP, about 14x on CoreCLR; on IL2CPP MSVC turns the reset into a `cmov` chain). Power-of-two sizes with a mask need no divide on any core.
+- **Modular sum**: a conditional subtract (6.6x faster on IL2CPP, 3.6x on CoreCLR), or a `long` reduced once after the loop (16x and 20x).
 - **Run-time divisor**: one hardware divide per element on every backend (Burst emits a scalar `idiv` per element; x86 has no vector integer divide). Keep `/` and `%` in `int` or `uint` where the values fit: a `long` divide took about 3x as long as an `int` divide.
-- **Constant divisor**: 32- and 64-bit ones become a multiply and shift on IL2CPP and CoreCLR; Mono does that for 32-bit ones but leaves a 64-bit constant divisor as a hardware divide (about 8x IL2CPP's time for `long / 1000`).
+- **Constant divisor**: 32- and 64-bit ones become a multiply and shift on IL2CPP and CoreCLR; Mono does that for 32-bit ones but leaves a 64-bit constant divisor as a hardware divide, which is slower.
 - **`float` by a power of two**: nothing to do on IL2CPP and CoreCLR. Mono keeps `x / 2f` as a `divsd`: write `x * 0.5f` for power-of-two divisors (identical results).
 - **`float` by another loop-invariant `d`**: For other divisors, hoisting `1f / d` and multiplying changes the last bit: do it only where that is acceptable. Burst keeps the divide per element unless `FloatMode.Fast`.
 - **Integer divisor that can be zero**: check it before dividing. CoreCLR and Mono throw, IL2CPP by default does not: the division, like `int.MinValue / -1`, is undefined behaviour. Burst never checks either (x64 faults, ARM64 returns 0, and the optimizer deletes a check placed after the division) ([IL2CPP check stripping](il2cpp-checks.md#division-by-zero)).

@@ -20,7 +20,7 @@ Read this whole page before you write code in which several threads use the same
 
 ## `Volatile` and `Interlocked` per backend
 
-- **IL2CPP**: it inlines `Volatile.*` and `Interlocked.CompareExchange`/`Exchange`; `Increment`, `Add`, `Read` and `Thread.Volatile*` are runtime calls, and every volatile access carries a full fence. On Windows x64 that fence is a locked instruction, called out of line in Release (17-21x a plain read) and inlined in Master, where each volatile access costs about one `Interlocked.Increment` ([numbers](../../numbers/threads.md#volatile-and-interlocked)).
+- **IL2CPP**: it inlines `Volatile.*` and `Interlocked.CompareExchange`/`Exchange`; `Increment`, `Add`, `Read` and `Thread.Volatile*` are runtime calls, and every volatile access carries a full fence. On Windows x64 that fence is a locked instruction, called out of line in Release and inlined in Master, where a `Volatile.Write` costs as much as an `Interlocked.Increment` ([numbers](../../numbers/threads.md#volatile-and-interlocked)).
 - **So on IL2CPP** read a shared volatile value once per batch into a local and publish once per batch; fenced volatile accesses also false-share there like atomics ([false sharing](false-sharing.md)).
 - Mono x64 compiles `Volatile.*` to plain accesses.
 - A misaligned `Interlocked` faults on ARM64 on both backends, except on LSE2 cores, where one inside a 16-byte block runs and one crossing a 16-byte boundary may fault or run: align atomics naturally.
@@ -31,22 +31,18 @@ Read this whole page before you write code in which several threads use the same
 
 ## `lock` and `SpinLock`
 
-Figures: Windows x64 release players.
-
-- **`lock` (Monitor)**: spin-then-inflate is CoreCLR, and the CoreCLR player has it: a contended `lock` cost about 3-6x less there ([measured](coreclr-player.md#speed)). On Unity's Mono and IL2CPP a contended `lock` never spins: the waiter blocks (condition variable or semaphore), so even a lock held for nanoseconds costs a kernel block and wake-up. IL2CPP also attaches and detaches a monitor record on every uncontended `lock` (several atomics plus an internal lock). At saturation a contended `lock` gave 3-6x less throughput than `SpinLock`. On IL2CPP all monitors share one process-wide free list, so splitting one lock into 16 striped locks gained nothing across 6 or 12 threads, while 16 striped locks on Mono reached several times the throughput of IL2CPP's ([numbers](../../numbers/threads.md#locks)).
+- **`lock` (Monitor)**: spin-then-inflate is CoreCLR, and the CoreCLR player has it: a contended `lock` cost about 3-6x less there ([measured](coreclr-player.md#speed)). On Unity's Mono and IL2CPP a contended `lock` never spins: the waiter blocks (condition variable or semaphore), so even a lock held for nanoseconds costs a kernel block and wake-up. IL2CPP also attaches and detaches a monitor record on every uncontended `lock` (several atomics plus an internal lock). With 2 to 12 threads around one very short section an operation under `lock` took 1.5-2.8x as long as under `SpinLock` on IL2CPP and 3.9-5.5x on Mono ([numbers](../../numbers/threads.md#locks)). On IL2CPP all monitors share one process-wide free list, so splitting one contended lock into 16 striped locks gained nothing there with 6 or 12 threads; on Mono it helped.
 - **`SpinLock`**: on Mono and IL2CPP Unity's is the .NET Framework version (the CoreCLR player's is .NET's and lost to `lock` from 6 threads): owner tracking is on by default, and its contended path can spin for millions of spin units before it yields. If used at all, construct it with `false`, keep it in a non-`readonly` field (a `readonly` field gives every call a defensive copy, so nothing is locked) and pass it by `ref`. "Only for extremely short sections" is backwards for throughput on Unity: `SpinLock` beat `lock` most at long holds; its cost is CPU burned while waiting.
 
 ## `ReaderWriterLockSlim` and `SpinWait`
 
 - Unity ships the .NET Framework versions. A contended `ReaderWriterLockSlim` wait pays a thread-id read, an internal CAS lock, a thread-static list walk and kernel events, and both it and `SpinWait.SpinOnce()` still fall back to `Thread.Sleep(1)` under contention.
-- `SpinOnce` spins and yields for its first 20 calls, then sleeps on every call for one system timer period: 1.1-2.0 ms while another process holds the timer resolution at 1 ms, about 15.6 ms at the Windows default (not measured; [numbers](../../numbers/threads.md#spinwait)).
-- **`Thread.SpinWait` counts do not carry over**: a spin count tuned on Mono spins about 3x shorter on IL2CPP Release and not at all on Master, where the loop is compiled away.
+- `SpinOnce` spins and yields for its first 20 calls, then sleeps on every call for one system timer period: about 15.6 ms at the Windows default, less while another process holds a finer timer resolution.
+- **`Thread.SpinWait` counts do not carry over**: a spin count tuned on Mono spins shorter on IL2CPP Release and not at all on Master, where the loop is compiled away.
 
 ## `ConcurrentDictionary`
 
-Measured on Mono x64 and IL2CPP x64 Release.
-
-- `TryRemove` locks its stripe even for an absent key, so a miss cost 3-6x a `TryGetValue` miss: guard frequent misses with `TryGetValue`.
+- On Mono and IL2CPP `TryRemove` locks its stripe even for an absent key, so a miss costs more than a `TryGetValue` miss: guard frequent misses with `TryGetValue`.
 - Updating a value larger than a pointer allocates a node.
-- A capturing `GetOrAdd` lambda allocates 160-178 B per call, hits included: use the `TArg` overload with a `static` lambda.
-- **The factory can run several times** when threads race on a new key, extra results dropped undisposed: use `Lazy<T>` values when it must run once ([numbers](../../numbers/threads.md#concurrentdictionary)).
+- A capturing `GetOrAdd` lambda allocates on each call, hits included: use the `TArg` overload with a `static` lambda.
+- **The factory can run several times** when threads race on a new key, extra results dropped undisposed: use `Lazy<T>` values when it must run once.

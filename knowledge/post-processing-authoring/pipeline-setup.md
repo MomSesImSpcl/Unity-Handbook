@@ -19,7 +19,7 @@ bloom.intensity.Override(0.4f);
 AssetDatabase.SaveAssets();
 volume.sharedProfile = profile;
 ```
-[PostLook.cs](../../templates/PostLook.cs) does all of this.
+[`PostLook`](../../utilities/Packages/com.momsesimspcl.utilities/Editor/URP/PostLook.cs) from the [package](../coding/reuse.md#code-from-the-package-and-without-it) does all of this.
 
 **Where effects do not run**
 

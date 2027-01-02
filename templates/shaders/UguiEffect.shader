@@ -1,12 +1,12 @@
 // Effect for one uGUI Graphic (Image, RawImage) with the complete Canvas contract: Mask, RectMask2D, CanvasGroup, tint.
 // Replace: the function EffectColor and its properties. Keep everything else, or masking and fading break.
-// Needs: ShaderNoise.hlsl in the same folder. _RectSize must hold the size of the rect: add UiEffectSize.cs to the object.
+// Needs: ShaderNoise.hlsl in the same folder. _RectSize must hold the size of the rect: add UiEffectSize of com.momsesimspcl.utilities to the object.
 Shader "Templates/UguiEffect"
 {
     Properties
     {
         [PerRendererData] _MainTex("Set by the Graphic", 2D) = "white" {}
-        // Written by UiEffectSize.cs.
+        // Written by UiEffectSize.
         _RectSize("Rect size in UI units", Vector) = (200, 200, 0, 0)
         [HideInInspector] _SpriteRect("Sprite rect in its texture, xy corner, zw size", Vector) = (0, 0, 1, 1)
 

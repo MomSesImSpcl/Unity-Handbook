@@ -1,11 +1,11 @@
 # GCHandle, pinning, WeakReference and ConditionalWeakTable
 
-For native plugins and unsafe code that need the address of a managed object, and for caches and lookups that must not keep objects alive. Costs in Mono x64 and Windows x64 IL2CPP players; Burst and ARM64 not measured ([numbers](../../numbers/gchandle.md)).
+For native plugins and unsafe code that need the address of a managed object, and for caches and lookups that must not keep objects alive. Costs in 6000.7.1f1 Windows x64 players; Burst and ARM64 not measured ([numbers](../../numbers/gchandle.md)).
 
 ## Handles and weak references
 
-- **Strong handles** (Normal or Pinned): `GCHandle.Target` is an inline load or store with no lock on both backends: a get costs 1-2 ns; a set is dearer, above all under Incremental GC (10-16 ns).
-- **Weak handles take a lock**: a weak get costs at least 20x a strong one, a weak set over 100 ns; `WeakReference.Target` costs about the same as a weak get.
+- **Strong handles** (Normal or Pinned): `GCHandle.Target` is an inline load or store with no lock on Mono and IL2CPP; a set is dearer than a get, above all under Incremental GC.
+- **Weak handles take a lock**: a weak get costs 70 ns on Mono and 34 ns on IL2CPP, where a strong one is a plain load; a weak set is dearer still. `WeakReference.Target` costs about the same as a weak get.
 - **`ConditionalWeakTable`** locks on every lookup: a hit costs about 1.6x a `Dictionary` hit on Mono and 4.6x on IL2CPP.
 
 ## Pinning

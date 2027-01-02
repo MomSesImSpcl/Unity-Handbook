@@ -13,7 +13,7 @@ Read this whole page before you write the code. It applies to `Update`, `LateUpd
 
 ## Many objects that update every frame
 
-When thousands of MonoBehaviours each have their own Update, the engine→managed per-object call overhead adds up regardless of the function body: 0.1-0.2 ms per 1,000 behaviours per frame in Windows x64 release players, 20-80 times a manager loop ([numbers](../../numbers/update-loops.md#one-update-per-object)). Several milliseconds take roughly 15,000-30,000 behaviours on the measured desktop; mobile was not measured. Move objects that scale (units, bullets, buffs) to the **manager pattern**:
+When thousands of MonoBehaviours each have their own Update, the engine→managed per-object call overhead adds up regardless of the function body; a manager loop pays less per object. Move objects that scale (units, bullets, buffs) to the **manager pattern**:
 
 ```csharp
 // One UnitSystem.Update() that for-loops over List<Unit> calling unit.Tick(dt)
@@ -52,7 +52,7 @@ When thousands of MonoBehaviours each have their own Update, the engine→manage
 - **Fewer, longer coroutines**: combine operations into the fewest coroutines. Nested coroutines read better but cost more memory (the coroutine tracks objects). Prefer one long-lived coroutine looping on `yield return null` over starting new ones repeatedly.
 - **Where cost sits**: the code up to the first `yield` runs inside `StartCoroutine`; the rest runs from `DelayedCallManager` in the main loop. Start-up allocates fixed overhead plus the compiler-generated iterator object: one per call of the iterator method, whatever its locals (every local becomes a field of it).
 - **Not threads**: synchronous work in a coroutine blocks the main thread. Use jobs or `async`/`Awaitable` for off-thread work. How: [long work without jobs](main-thread-slicing.md).
-- **Stopping**: a coroutine stops when its GameObject becomes inactive in the hierarchy (`activeInHierarchy` false, so deactivating a parent stops it too) or the MonoBehaviour is destroyed, and does not resume on reactivation: restart it in `OnEnable` if it must survive. `enabled = false` neither stops nor pauses it (6000.6.11f1 Editor Play mode). While running it holds references to its owner and captured variables until it ends: call `StopCoroutine`/`StopAllCoroutines` to avoid leaks.
+- **Stopping**: a coroutine stops when its GameObject becomes inactive in the hierarchy (`activeInHierarchy` false, so deactivating a parent stops it too) or the MonoBehaviour is destroyed, and does not resume on reactivation: restart it in `OnEnable` if it must survive. `enabled = false` neither stops nor pauses it. While running it holds references to its owner and captured variables until it ends: call `StopCoroutine`/`StopAllCoroutines` to avoid leaks.
 - **Restarted or cancelled waits**: stop the previous wait before you start a new one (keep the `Coroutine` or `CancellationTokenSource` in a field), and cancel a timeout when the operation succeeds. Otherwise the old wait fires into the new round: [generation guard](lifecycle.md#timeouts-and-delayed-calls-generation-guard).
 - **Not `async void` with `Task.Delay`** for the timing of Unity objects: it ignores `Time.timeScale`, the object may already be destroyed after the await, and exceptions have no receiver. Coroutine + a cached Wait object + a destruction guard, or the forms in [async work on Unity objects](async-threads.md#async-work-on-unity-objects).
 - **Edit mode**: coroutines run there only with `[ExecuteInEditMode]`/`[ExecuteAlways]`; the loop is less regular. Use the Editor Coroutines package for editor tools.
@@ -60,7 +60,7 @@ When thousands of MonoBehaviours each have their own Update, the engine→manage
 ### Coroutine, UniTask or `Awaitable`
 
 - UniTask and `Awaitable` both add what coroutines lack, return values and exception propagation. UniTask is the pick for async code, `Awaitable` only where it decides ([which async type](async-threads.md#which-async-type)).
-- **Per-frame waits** (Unity 6.6 Mono and IL2CPP players, all 0 B in steady state): `Awaitable.NextFrameAsync` costs 2-5x a coroutine `yield return null`, UniTask `NextFrame`/`DelayFrame` about the same as the coroutine, `UniTask.Yield` least. For long waits a pending `Awaitable.WaitForSecondsAsync` or `WaitForSeconds` costs nothing measurable per frame, a pending `UniTask.Delay` about 40-50 ns.
+- **Per-frame waits** (all 0 B in steady state; [numbers](../../numbers/async.md#waits-per-frame)): `UniTask.Yield` costs least. `Awaitable.NextFrameAsync` costs 4.5x a coroutine `yield return null` on IL2CPP, 1.9x on Mono and about the same on CoreCLR, `UniTask.NextFrame` about the same as the coroutine on IL2CPP and Mono and about a quarter on CoreCLR (`DelayFrame` costs about as much as `NextFrame`). For long waits a pending `Awaitable.WaitForSecondsAsync` or `WaitForSeconds` costs next to nothing per frame, a pending `UniTask.Delay` about 20 ns (42 ns on Mono).
 - **Awaitable in coroutines**: `yield return Awaitable.WaitForSecondsAsync(...)` works instead of `new WaitForSeconds`; yielding a generic `Awaitable<T>` from a coroutine is not supported.
 - **Await each `Awaitable` once**: an instance returns to its pool once awaited, so await each one exactly once and never keep it after completion.
 
@@ -155,7 +155,7 @@ IEnumerator<float> Blink(SpriteRenderer body)
 
 ### Subscribe and unsubscribe
 
-C# `event` / `Action` multicast allocates whenever a `+=` or `-=` leaves two or more subscribers: each builds a new multicast delegate and its invocation array (176-193 B on Mono, 209-211 B on IL2CPP Master), while with the delegate cached in a field the first `+=` and a `-=` down to one or zero subscribers allocate nothing. A method group (`p.E += s.M`) adds a new delegate (128 B Mono, 145 B IL2CPP Master) to every `+=` and every `-=`, so cache the delegate for both. Lambda capture adds a closure on top. Every `+=` has its `-=` (`OnEnable`/`OnDisable`).
+C# `event` / `Action` multicast allocates whenever a `+=` or `-=` leaves two or more subscribers: each builds a new multicast delegate and its invocation array, which grows with the listeners ([numbers](../../numbers/events.md#publish-and-subscribe)), while with the delegate cached in a field the first `+=` and a `-=` down to one or zero subscribers allocate nothing. A method group (`p.E += s.M`) adds a new delegate to every `+=` and every `-=`, so cache the delegate for both. Lambda capture adds a closure on top. Every `+=` has its `-=` (`OnEnable`/`OnDisable`).
 
 ### Patterns without allocations
 
@@ -185,15 +185,15 @@ RunDeferred(static (self, dmg) => self.Apply(dmg), this, damage);
 //    and naturally recordable for replay (a lockstep necessity).
 ```
 
-- **Struct events**: a `readonly struct` by `in` pays for calls that are not inlined, from 16 B on Mono (8 B with `float` fields), from 32 B in Burst 2.0.0, only at 64 B on IL2CPP; smaller gain nothing ([sizes](garbage.md#extension-methods-and-helpers-that-hot-code-calls)).
+- **Struct events**: a `readonly struct` by `in` pays for calls that are not inlined, on CoreCLR only for large structs (64 B), on IL2CPP from 32 B, in Burst over 16 B, on Mono already for smaller ones ([sizes](garbage.md#extension-methods-and-helpers-that-hot-code-calls)).
 - **Unsubscribing during a publish**: the loop in B runs forwards, so there too iterate in reverse or defer the removal if a listener can unsubscribe while it is called.
 - Pattern B's static listener list keeps its subscribers across Play sessions when domain reload is off: reset it ([static reset without domain reload](static-state.md)).
-- **Pattern C's deferred call** stored as a generic struct (`Action<TState, TArg>`, state, argument) in an array allocates nothing per raise but was slower than a cached `Action` and than `UnityEvent` ([numbers](../../numbers/events.md#deferred-calls)); use it only where deferral is the point.
+- **Pattern C's deferred call** stored as a generic struct (`Action<TState, TArg>`, state, argument) in an array allocates nothing per raise but was slower than a cached `Action` and than `UnityEvent`; use it only where deferral is the point.
 - Lambdas, method groups and comparers elsewhere: [delegates](delegates.md).
 
 ## Dirty flag: recompute once after many changes
 
-- **Dirty flag**: expensive derived data (bounding boxes, sorted lists, UI layout) is recomputed only after the source changes *and* when it is actually read; this pays when the source changes more often than the result is read and recomputing is expensive. The recommended default for UI refresh is **data changes → mark dirty → flush once at the end of the frame**, not a refresh on every assignment. For per-element data pick by change rate: recompute everything when most elements change or the work per element is tiny; keep a dirty list of indices when few change; keep a running total when the result can be updated incrementally. A per-element flag scanned every frame never won clearly in Windows x64 Mono and IL2CPP Master players, IL2CPP Release not timed ([figures](loops.md#results-that-can-be-reused)).
+- **Dirty flag**: expensive derived data (bounding boxes, sorted lists, UI layout) is recomputed only after the source changes *and* when it is actually read; this pays when the source changes more often than the result is read and recomputing is expensive. The recommended default for UI refresh is **data changes → mark dirty → flush once at the end of the frame**, not a refresh on every assignment. For per-element data pick by change rate: recompute everything when most elements change or the work per element is tiny; keep a dirty list of indices when few change; keep a running total when the result can be updated incrementally. A per-element flag scanned every frame never won clearly on Mono and IL2CPP ([figures](loops.md#results-that-can-be-reused)).
 - Beyond UI: load or unload a world sector only when its flag says the player crossed its distance threshold; recompute a path only when an obstacle or the target moved; move a formation's units only after the formation is marked dirty. Cost: state lags until the flush, so a reader that needs the current value flushes first.
 
 ## Open only if

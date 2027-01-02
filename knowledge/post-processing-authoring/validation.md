@@ -2,9 +2,9 @@
 
 Unity 6.7 / URP 17.7. Code that compiles and values in a profile prove nothing about the picture. Never report a look or an effect as checked without having looked at a render of it. If you cannot render, say so.
 
-**Take the picture**
+**Take the picture** with [`PostLook`](../../utilities/Packages/com.momsesimspcl.utilities/Editor/URP/PostLook.cs) from the [package](../coding/reuse.md#code-from-the-package-and-without-it), 6.1 or newer:
 ```csharp
-// PostLook.cs from ../../templates in an Editor folder
+using MomSesImSpcl.Utilities.URP.Editor;
 Debug.Log(PostLook.Capture(Camera.main, volume, "Logs/look.png")); // left without, right with the Volume; also mean brightness, black, white
 ```
 - Without an open Editor: a static Editor method that opens the scene and calls it: `Unity -batchmode -projectPath <project> -executeMethod MyLooks.Render -quit -logFile <log>`. Not with `-nographics`; not into `Temp`.

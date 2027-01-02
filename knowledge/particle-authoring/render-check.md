@@ -4,14 +4,14 @@ Unity 6.7. Open when: an effect was built or changed from code, or you are about
 
 **Loop**: build the prefab, capture it, look at the pictures yourself, fix the worst problem, capture again. Stop when the checklist passes. Never report an effect as visually checked without having looked at a render of it; if you cannot render, say so.
 
-**Capture**: copy [EffectCapture.cs](../../templates/EffectCapture.cs) into an Editor folder of the project. It renders a Particle System prefab without Play mode and reports particles and changed pixels per layer.
+**Capture**: [`EffectCapture`](../../utilities/Packages/com.momsesimspcl.utilities/Editor/EffectCapture.cs) from the [package](../coding/reuse.md#code-from-the-package-and-without-it), 6.1 or newer (`using MomSesImSpcl.Utilities.Editor;`). It renders a Particle System prefab without Play mode and reports particles and changed pixels per layer.
 
 ```csharp
 string report = EffectCapture.Capture("Assets/FX/Portal.prefab", "Logs/portal.png",
     new[] { 0.05f, 0.3f, 0.8f, 1.5f, 3f });
 ```
 
-- Without an open Editor: `Unity -batchmode -projectPath <project> -executeMethod EffectCapture.Run -effect Assets/FX/Portal.prefab -scene Assets/Test.unity -out Logs/portal.png -times 0.05,0.3,0.8,1.5,3 -quit -logFile <log>`. Do not pass `-nographics`; write outside `Temp`, which Unity deletes on exit.
+- Without an open Editor: `Unity -batchmode -projectPath <project> -executeMethod MomSesImSpcl.Utilities.Editor.EffectCapture.Run -effect Assets/FX/Portal.prefab -scene Assets/Test.unity -out Logs/portal.png -times 0.05,0.3,0.8,1.5,3 -quit -logFile <log>`. Do not pass `-nographics`; write outside `Temp`, which Unity deletes on exit.
 - Pick times from the design: contact, peak, middle, tail, and one after the end, which must be empty for a one-shot.
 - Open a scene with the game's lighting and a MainCamera first. The capture copies that camera, so bloom and tonemapping show only if it has post-processing on.
 - `portal.png` has the rows front on dark, front on bright, side on dark. `portal_layers.png` shows every layer alone, in the order of the report.

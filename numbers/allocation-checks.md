@@ -4,7 +4,7 @@ Measurements behind the rules, for doubts about a rule. You do not need them to 
 
 ## Canary in non-development players
 
-- In non-development Windows x64 Mono and IL2CPP Master test players `Is.Not.AllocatingGCMemory()` passed an allocating canary in 3 of 3 runs each, and again under both the Checked variant (the Test Runner's default) and the Release variant, while Development Mono and IL2CPP test players and Editor Play mode failed it (Test Framework 1.8.0).
+- In non-development Windows x64 Mono and IL2CPP Master test players `Is.Not.AllocatingGCMemory()` passed an allocating canary, and again under both the Checked variant (the Test Runner's default) and the Release variant, while Development Mono and IL2CPP test players and Editor Play mode failed it (Test Framework 1.8.0).
 
 ## Empty player
 

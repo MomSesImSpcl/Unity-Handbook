@@ -8,7 +8,7 @@ A card seen by the light from the side is a line. The width of its shadow is the
 
 The fix lies in the **shadow pass only**: turn the card around its middle line until it faces the light. The picture on the screen does not change, the outline in the shadow map is always the full one. Every light renders its own shadow map, so every light sees the card from the front.
 
-Copy [UprightSprite.shader](../../templates/shaders/UprightSprite.shader) and [UprightSprite.cs](../../templates/UprightSprite.cs). What decides:
+Copy [UprightSprite.shader](../../templates/shaders/UprightSprite.shader) and use [`UprightSprite`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/Components/UprightSprite.cs) from the [package](../coding/reuse.md#code-from-the-package-and-without-it), 6.1 or newer. What decides:
 
 ```hlsl
 // ShadowCaster pass. _LightDirection and _LightPosition are set by URP; both point to the light.

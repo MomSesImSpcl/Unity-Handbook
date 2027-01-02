@@ -63,14 +63,14 @@ Read but used by no page: B04, B07, B08, D03, D18.
 | Agents follow the pages: Codex, no hooks | Health bar, shop, chest, dash and double jump opened game feel pages before the first edit, a leak fix none. The double jump got no pose or sound of its own in 10 of 10 sessions, with four versions of the rule, with and without a plugin that asks for the smallest change. Since the core rule says what the basic response consists of, a chest opens its lid (before: it vanished) and a dash colors the player (before: nothing), one session each. Since it asks for a closing line, 9 of 9 answers said what the player sees and hears, or that nothing was added. |
 | Same request, old and new pages, compared blind | [GF-X10](findings/GF-X10.md). Seven pairs, two judges who did not know which was which and always agreed: new preferred in 5 (double jump twice, health bar, dash, chest), old in 2 (heavier sword, bomb). After both recipes were corrected, new versions were built and judged by two others: the sword and one of two bombs beat the old version, the other bomb lost with a fire that was too small, and the recipe now says how to size it. One version per request, still pictures, no sound. |
 | Open Unity questions | Jump height of dynamic bodies, USS transitions while paused, source pitch and shuffle order of an Audio Random Container: tried in the Editor 6000.7.1f1, [GF-X10](findings/GF-X10.md). |
-| `templates/FeelCapture.cs` | Records in batch mode with URP 2D on Direct3D 12: 120 pictures, upright, right colors, 16.7 ms of game time apart. |
+| `FeelCapture` | Records in batch mode with URP 2D on Direct3D 12: 120 pictures, upright, right colors, 16.7 ms of game time apart. |
 
 In the live runs of Claude Code up to the first comparison, the documentation search still searched an installed older version of this plugin. The new pages were reachable only through links, so these runs show less than the released pages can do.
 
 ## What nobody has checked
 
 - The pages in a project of a person: the comparison used colored boxes on a small 2D level, still pictures and no sound, and AI agents judged it.
-- `templates/FeelCapture.cs` in the Game view with its UI, with another render pipeline or on another graphics API than Direct3D 12.
+- `FeelCapture` in the Game view with its UI, with another render pipeline or on another graphics API than Direct3D 12.
 - 3D scenes, UI Toolkit menus and Cinemachine: their code compiles, but no version was played.
 - Whether a value is pleasant. That needs a person who plays, with the sound on and a controller in hand.
 - Vibration strengths: no study and no trial on real controllers.

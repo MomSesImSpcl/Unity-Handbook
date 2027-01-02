@@ -1,12 +1,6 @@
-# Numbers: `[SerializeReference]` and serialized dictionaries
+# Numbers: serialized dictionaries
 
 Measurements behind the rules, for doubts about a rule. You do not need them to apply it. The setup stands in each sentence.
-
-## `[SerializeReference]`
-
-Rule: [interfaces and subclasses](../knowledge/coding/serialized-fields.md#interfaces-and-subclasses-serializereference).
-
-- In Unity 6.6 Windows x64 players (Mono / IL2CPP, i7-5930K; value-type item data, a quarter of the items a second subclass): `Instantiate` plus `DestroyImmediate` of a component with 16 `[SerializeReference]` items cost 3.5-3.7x the same items inline (48,340 / 32,277 against 13,025 / 9,144 ns); a `JsonUtility` round trip of one item 3-4x (`ToJson` 4,926 / 4,188 against 1,320 / 1,091 ns); and every `FromJsonOverwrite` re-creates the `[SerializeReference]` objects (16 items: 50,803 / 39,071 ns and 573 / 765 B against 8,668 / 8,745 ns and 0 B inline).
 
 ## Dictionary fields
 

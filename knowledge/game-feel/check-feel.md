@@ -18,7 +18,7 @@ Open when an effect, a movement or an interface animation is built or changed, b
 
 ## Capture the event in Play mode: contact sheet with frame numbers
 
-Write down first what you expect ("pose in picture 0, contact in 7, peak in 9, rest by 30"). Then copy [FeelCapture.cs](../../templates/FeelCapture.cs) into a normal folder of the project (not Editor):
+Write down first what you expect ("pose in picture 0, contact in 7, peak in 9, rest by 30"). Then use [`FeelCapture`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/Components/FeelCapture.cs) from the [package](../coding/reuse.md#code-from-the-package-and-without-it), 6.1 or newer (`using MomSesImSpcl.Utilities;`):
 
 ```csharp
 FeelCapture.Begin(32, "Logs/hit.png"); // in the handler of the input; picture 0 is this frame

@@ -1,6 +1,6 @@
 // Unlit transparent sprite for a SpriteRenderer, drawn by the 2D Renderer and by the Universal Renderer.
 // Replace: the function EffectColor and its properties (example: hit flash, outline, dissolve).
-// Needs: ShaderNoise.hlsl in the same folder. A sprite in an atlas or sheet needs SpriteUvRect.cs on the SpriteRenderer.
+// Needs: ShaderNoise.hlsl in the same folder. A sprite in an atlas or sheet needs SpriteUvRect of com.momsesimspcl.utilities on the SpriteRenderer.
 // The outline is drawn inside the sprite mesh: import with Mesh Type = Full Rect and leave transparent border texels.
 Shader "Templates/UrpSprite"
 {
@@ -8,7 +8,7 @@ Shader "Templates/UrpSprite"
     {
         [MainTexture] [NoScaleOffset] _MainTex("Set by the SpriteRenderer", 2D) = "white" {}
         [MainColor] _Color("Tint", Color) = (1, 1, 1, 1)
-        // Written by SpriteUvRect.cs. The default fits a sprite that fills its texture.
+        // Written by SpriteUvRect. The default fits a sprite that fills its texture.
         [HideInInspector] _SpriteRect("Sprite rect in its texture, xy corner, zw size", Vector) = (0, 0, 1, 1)
 
         [Header(Effect example)]

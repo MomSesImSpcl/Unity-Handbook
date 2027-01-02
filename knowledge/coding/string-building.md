@@ -10,9 +10,9 @@ For strings that do not go into TextMeshPro (files, network, logs, keys). Text o
 
 ## ZString
 
-- **Which builder**: the default `CreateStringBuilder()` rents 64 KB from `ArrayPool<char>.Shared`, which Unity's Mono trims at every GC, so it allocates again after each collection, per thread (IL2CPP players re-allocated it once in 10 forced collections and never in about 1,460 automatic ones). `CreateStringBuilder(true)` uses one thread-static buffer instead. While such a builder (`notNested`) is not disposed, `ZString.Format`, `Concat` and `Join` on that thread throw.
+- **Which builder**: the default `CreateStringBuilder()` rents 64 KB from `ArrayPool<char>.Shared`, which Unity's Mono trims at every GC, so it allocates again after each collection, per thread (hardly ever on IL2CPP). `CreateStringBuilder(true)` uses one thread-static buffer instead. While such a builder (`notNested`) is not disposed, `ZString.Format`, `Concat` and `Join` on that thread throw.
 - Builders are mutable structs: a copy disposed twice returns one array twice, so use `using` and never pass one by value.
-- **Floats** format through Unity's current-culture `ToString` (lossy `G7`/`G15`, 555-759 ns on Mono x64).
+- **Floats** format through Unity's current-culture `ToString` (lossy `G7`/`G15`).
 - **The UTF-8 builder** allocates two strings per float and throws `NotSupportedException` for `'G'` with a precision.
 - **Custom structs** box unless registered with `RegisterTryFormat`.
 - **Enums**: format strings are ignored and `[Flags]` combinations allocate.

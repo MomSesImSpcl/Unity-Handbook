@@ -21,6 +21,13 @@ Read this page before you write a helper, extension method, utility class or oth
 - **Don't extend what you don't own with domain behaviour**: `enemy.transform.ApplyDamage()` hides game rules on an engine type. Logic that belongs to a domain type lives in that type or its system; extensions on foreign types stay general-purpose.
 - **On hot paths** extension methods follow the zero-allocation rules like any other code: [extension methods on hot paths](garbage.md#extension-methods-and-helpers-that-hot-code-calls). `static void Foo(this IShape s)` boxes every struct receiver: use a generic constraint, `static void Foo<T>(this T s) where T : struct, IShape`. No LINQ, closures or hidden allocations inside an extension a hot path calls; the caller can't see them.
 
+## Code from the package, and without it
+
+Several pages use ready code from `com.momsesimspcl.utilities`. Its source is in this plugin under `utilities/Packages/com.momsesimspcl.utilities/`.
+
+- **With the package** (Unity 6000.6 or newer): add `using MomSesImSpcl.Utilities;`, for editor tools `MomSesImSpcl.Utilities.Editor`, for URP `MomSesImSpcl.Utilities.URP` and `MomSesImSpcl.Utilities.URP.Editor`. Code with its own assembly definition references the assembly of the same name. Not installed: suggest it, and add it only on a yes.
+- **Without it**: copy the files that the page names, editor tools into an `Editor` folder. If a file begins with `#if MOMSESIMSPCL_…`, delete that line and the last `#endif`, or the file stays empty. Replace `EditorTooltip` by `Tooltip`. Below 6000.6 these files are untested.
+
 ## Package-first development
 
 - **[DEFAULT] Package-first development (opt-in)**: with a mode set (plugin options or `promotion.mode` in `unity-handbook.json`), decide where code goes **before** writing it. Project-agnostic code (helpers, types, components, editor tools, package fixes) goes straight into the shared package, even with one caller. Edit the package only in its git submodule (`Packages/<package>`, or via a `file:` dependency; never `Library/PackageCache`), by its rules, with tests; the project commits the updated submodule. Modes:

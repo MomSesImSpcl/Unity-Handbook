@@ -4,7 +4,7 @@ Part of [Play sounds from code](sounds-from-code.md). Open for adaptive music, a
 
 ## Change the music on the next bar
 
-Never start music that has to fit with `Play()`, a coroutine or `Time.time`: they are as exact as a frame. `PlayScheduled` is as exact as a sample. Copy [Music.cs](../../templates/Music.cs) and [MusicPart.cs](../../templates/MusicPart.cs). The core:
+Never start music that has to fit with `Play()`, a coroutine or `Time.time`: they are as exact as a frame. `PlayScheduled` is as exact as a sample. Use [`Music`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/Components/Music.cs) and [`MusicPart`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/Data/MusicPart.cs) from the [package](../coding/reuse.md#code-from-the-package-and-without-it), 6.1 or newer. The core:
 
 ```csharp
 // start: when the part began, on the clock of dspTime. Bars are counted from there, never added up frame by frame.

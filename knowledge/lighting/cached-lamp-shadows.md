@@ -8,7 +8,7 @@ First the [settings](lighting-profiling.md): spot instead of point light, shorte
 
 ## Set up
 
-1. Copy [CachedLampShadows.cs](../../templates/CachedLampShadows.cs) and [CachedLampShadows.shader](../../templates/CachedLampShadows.shader) into the project.
+1. Use [`CachedLampShadows`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/URP/CachedLampShadows.cs) from the [package](../coding/reuse.md#code-from-the-package-and-without-it), 6.1 or newer (`using MomSesImSpcl.Utilities.URP;`). Without the package also copy [its shader](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/URP/CachedLampShadows.shader).
 2. Put everything that moves on its own layers. Skinned meshes always count as moving.
 3. Add **one** `CachedLampShadows` to the scene and choose those layers. It takes over all spot and point lights with shadows, and gives them back when disabled.
 4. Leave Additional Lights > Cast Shadows and Soft Shadows on in the URP Asset, or a build has no shader for them. Set **Soft Quality** to the value of the asset.

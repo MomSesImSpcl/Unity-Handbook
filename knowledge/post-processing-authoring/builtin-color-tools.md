@@ -1,6 +1,6 @@
 # Color tools: which one for which change
 
-Unity 6.7 / URP 17.7. Volume overrides. Grading Mode High Dynamic Range first: [set-up](pipeline-setup.md). In code the names are `Channel Mixer` = `ChannelMixer` and so on; [PostLook.cs](../../templates/PostLook.cs) has one method per tool.
+Unity 6.7 / URP 17.7. Volume overrides. Grading Mode High Dynamic Range first: [set-up](pipeline-setup.md). In code the names are `Channel Mixer` = `ChannelMixer` and so on; [`PostLook`](../../utilities/Packages/com.momsesimspcl.utilities/Editor/URP/PostLook.cs) has one method per tool.
 
 | Wish | Tool | Range, start |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 Unity 6.7 / Shader Graph 17.7. Open for Image, RawImage, buttons, bars and cards on a Canvas. The Canvas expects a contract for tint, fading and masks; a mesh shader on an Image ignores it. TextMeshPro has its own SDF shaders: [UI surfaces and text](../shader-recipes/ui-surfaces-text.md).
 
-**Handwritten**: copy `UguiEffect.shader` with `UiEffectSize.cs` ([templates](templates.md)) and replace only the effect function. The contract it keeps:
+**Handwritten**: copy `UguiEffect.shader`, add `UiEffectSize` to the object ([templates](templates.md)) and replace only the effect function. The contract it keeps:
 
 | Part | Names |
 | --- | --- |
@@ -18,7 +18,7 @@ Unity 6.7 / Shader Graph 17.7. Open for Image, RawImage, buttons, bars and cards
 - To use the tint yourself (tint only the background, not the border), turn on Graph Settings > **Disable Color Tint** and multiply by the **Canvas Color** Sub Graph.
 - Connect straight color, not multiplied by alpha: the target does that at the end. RectMask2D and Mask work without nodes.
 
-**Size and shape.** UV 0 to 1 stretches with the rect, so circles become ellipses. Work in UI units: `p = (uv - 0.5) * _RectSize.xy`, then a [rounded box](../shader-techniques/sdf-shapes.md) with a radius in the same units and `saturate(0.5 - d / fwidth(d))` as edge. `UiEffectSize.cs` writes `_RectSize`; the graph sample's `RectTransformSize` writes `_RectTransformInfo` (size, scale factor, pixels per unit). For a sprite from an atlas or a sliced Image the UV is not 0 to 1: use `_SpriteRect` from the same component.
+**Size and shape.** UV 0 to 1 stretches with the rect, so circles become ellipses. Work in UI units: `p = (uv - 0.5) * _RectSize.xy`, then a [rounded box](../shader-techniques/sdf-shapes.md) with a radius in the same units and `saturate(0.5 - d / fwidth(d))` as edge. `UiEffectSize` writes `_RectSize`; the graph sample's `RectTransformSize` writes `_RectTransformInfo` (size, scale factor, pixels per unit). For a sprite from an atlas or a sliced Image the UV is not 0 to 1: use `_SpriteRect` from the same component.
 
 **Brightness.** Colors above 1 do not fade visibly: white of 1.8 at alpha 0.5 still looks white. Keep UI colors at 1 or below; with a Canvas in Screen Space - Overlay nothing blooms either.
 

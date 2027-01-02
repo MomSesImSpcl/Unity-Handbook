@@ -28,14 +28,14 @@ When Burst may assume that two pointers never overlap.
 
 ## Reductions and bit counts
 
-- Integer reductions are split automatically only in loops Burst vectorizes: a `math.countbits` sum on X64_SSE4 stays one `popcnt` chain, and four accumulators ran it 2x faster.
+- Integer reductions are split automatically only in loops Burst vectorizes: a `math.countbits` sum on X64_SSE4 stays one `popcnt` chain, and four accumulators ran it faster.
 - Where Burst does not split the reduction (float sums in the default mode, hand-written vector loops, loops that stay scalar): Use several independent accumulators, combined pairwise after the loop: one (or unrolling into one) is a single dependency chain, which Burst does not reassociate or unroll, intrinsics included; likewise for scalar sums on Mono and IL2CPP ([loop transforms](managed-loops.md#several-accumulators)). In Burst do the horizontal step once after the loop as a shuffle tree (`math.csum` is one; for 256-bit data add the halves first, as x86 horizontal adds work per 128-bit half); dot products and min/max trees: [Burst SIMD](burst-intrinsics.md#dot-products-minimum-and-maximum-across-lanes).
 
 ## Short arrays and loop tails
 
 - In order of preference: pad data to a multiple of the vector width; re-process an overlapping last vector for idempotent out-of-place work (search, contains, `dst = f(src)`); mask the overlapped lanes to the identity for reductions; a scalar remainder loop last.
-- **Measured on 24 to 96 floats**: Burst's own loop over data padded to 8 beat every hand-written `float4` form, and an overlapping last `float4` beat a scalar tail when a remainder is left ([numbers](../../numbers/burst.md#loop-tails)).
-- **Short records**: padded 16-byte slots were at least 1.6x faster than a scalar tail, a variable-length `UnsafeUtility.MemCpy` tail copy slower; a masked load into self-allocated slack beat padding except Mono AVX2 at 4-24 B ([numbers](../../numbers/burst.md#loop-tails)).
+- **Measured on 25, 51 and 93 floats**: Burst's own loop beat every hand-written `float4` form even without padding, and an overlapping last `float4` beat a scalar tail or tied it ([numbers](../../numbers/burst.md#loop-tails)).
+- **Short records**: padded 16-byte slots were faster than a scalar tail, a variable-length `UnsafeUtility.MemCpy` tail copy slower; a masked load into self-allocated slack beat padding in most cases.
 - On Burst's X64_SSE4 and ARMV8A targets a 32-bit loop needs 8 elements before any vector code runs and has no vector epilogue, and below 16 iterations a loop vectorizes only if no scalar tail is needed (AVX2 folds the tail into one masked operation), so size small fixed arrays in multiples of 4 (SSE4, NEON) or 8 (AVX2).
 - Test the small-input case first, check the length before unsigned `length - width` arithmetic, and take start references with `MemoryMarshal.GetReference` (safe for empty buffers).
 - Masked loads and stores are native only on AVX2 (32- and 64-bit lanes); on SSE and Neon they are emulated.

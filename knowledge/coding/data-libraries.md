@@ -1,6 +1,6 @@
 # Data libraries, costs and limits: LinqGen, BurstLinq, MemoryPack, R3, MasterMemory, ObservableCollections, Ulid, UnitGenerator
 
-For code with one of these libraries. Which library for which job: [libraries](libraries.md#picks). Suggest a library in one line with why; add it only after the user says yes. Figures come from Windows x64 players: LinqGen, BurstLinq, ObservableCollections.R3 and the comparison with SQLite from 6000.7.1f1, the others from Unity 6.6 ([numbers](../../numbers/libraries.md)).
+For code with one of these libraries. Which library for which job: [libraries](libraries.md#picks). Suggest a library in one line with why; add it only after the user says yes. Figures come from Windows x64 players of Unity 6000.7.1f1 ([numbers](../../numbers/libraries.md)).
 
 ## Queries: LinqGen
 
@@ -29,10 +29,10 @@ When to use it: [bytes, messages and files](bytes-files.md#which-format-or-seria
 
 ## Event streams: R3
 
-- UniRx's successor. It allocates per subscription, not per event: 112 B per plain subscription, 272 B for `Where.Select.Subscribe`, 0 B per event (6000.6.11f1, Mono and IL2CPP; a `Subject` subscription in 6000.7.1f1: 127 B).
+- UniRx's successor. It allocates per subscription, not per event: 127 B per subscription to a `Subject` on Mono and IL2CPP, 112 B on CoreCLR, more with operators such as `Where.Select.Subscribe`, 0 B per event.
 - **The reactive paradigm itself has a learning cost; on hot paths still prefer the bare patterns** in [events](timers-events.md#patterns-without-allocations).
-- **Frame providers**: subscribing is O(n) in live subscriptions (tens of µs per new one at 10,000-30,000).
-- **`RegisterTo`/`AddTo(this)`** cost 720-728 B each on the main thread as the netstandard shim captures the execution context (48 B inside `ExecutionContext.SuppressFlow`).
+- **Frame providers**: subscribing is O(n) in live subscriptions, so it gets slow with many thousands of them.
+- **`RegisterTo`/`AddTo(this)`** allocate on each call on the main thread, as the netstandard shim captures the execution context (less inside `ExecutionContext.SuppressFlow`).
 
 ## Master data tables: MasterMemory
 
@@ -44,7 +44,7 @@ When to use it: [bytes, messages and files](bytes-files.md#which-format-or-seria
 ## Change events: ObservableCollections
 
 - **What it does**: generic change events with `readonly ref struct` args, and views that are built once, useful to map items to prefabs. Install through NuGetForUnity.
-- **Fit for UI and model binding at event rates, not for per-frame simulation data**: every member, reads and enumeration included, takes a lock and runs handlers inside it, and `foreach` allocates an 82 B iterator that holds the lock for the whole loop and takes over 3x as long as over a `List<int>` on Mono and IL2CPP. Read hot data from a plain `List<T>` or array.
+- **Fit for UI and model binding at event rates, not for per-frame simulation data**: every member, reads and enumeration included, takes a lock and runs handlers inside it, and `foreach` allocates an iterator that holds the lock for the whole loop and is slower than over a `List<int>`. Read hot data from a plain `List<T>` or array.
 - **`AttachFilter`** re-tests every item and enumeration tests the filter per item, so attach once; an unfiltered view enumerates 1.2-3.2x slower than the list.
 
 With **ObservableCollections.R3** (3.3.4):
@@ -56,17 +56,17 @@ With **ObservableCollections.R3** (3.3.4):
 
 ## IDs and units: Ulid, UnitGenerator
 
-- **Ulid** instead of `Guid`: sortable; 0 B parse, hash, equals, compare. `NewUlid` costs the same as `Guid.NewGuid` on Mono and half on IL2CPP; parsing is 3-4.5x faster than `Guid.Parse`; equality and dictionary lookups on Mono cost 2-3x a Guid's. NuGet or .unitypackage.
-- **UnitGenerator** for IDs and units of primitive types (`int`, `Guid`): `readonly struct` value objects, type-safe, arithmetic and serialization generated. Unity 2022.3.12f1+, NuGetForUnity. On hot paths use `Equals(T)` and `AsPrimitive()`, which stay near raw cost: the generated `==` goes through `EqualityComparer<T>.Default` and costs 9.5x (Mono) to 19x (IL2CPP) a raw `int` compare.
+- **Ulid** instead of `Guid`: sortable; 0 B parse, hash, equals, compare. `NewUlid` costs the same as `Guid.NewGuid` on Mono and less on IL2CPP; parsing is faster than `Guid.Parse`; equality and dictionary lookups on Mono are slower than a Guid's. NuGet or .unitypackage.
+- **UnitGenerator** for IDs and units of primitive types (`int`, `Guid`): `readonly struct` value objects, type-safe, arithmetic and serialization generated. Unity 2022.3.12f1+, NuGetForUnity. On hot paths use `Equals(T)` and `AsPrimitive()`, which stay near raw cost: the generated `==` goes through `EqualityComparer<T>.Default` and is slower than a raw `int` compare.
 
 ## Struct of arrays: StructureOfArraysGenerator
 
 - One `byte[]` with `Span<T>` views per field instead of a hand-written SoA; Unity 2021.3+, UPM git or .unitypackage.
-- **On Unity's backends the layout gain measured about 1.0-1.4x** (one 12-byte struct, 65,536 elements), there is no Burst path and members are packed into one `byte[]` without alignment padding; the README's 2x and 10x are CoreCLR `Vector<T>` results. When SoA pays, and with which arrays: [AoS and SoA](aos-soa.md).
-- **Take each member span once per loop**: per-element member property access rebuilds the span (10-30x slower).
+- **On Mono and IL2CPP the layout gained little** (one 12-byte struct, 65,536 elements), there is no Burst path and members are packed into one `byte[]` without alignment padding; the README's 2x and 10x are CoreCLR `Vector<T>` results. When SoA pays, and with which arrays: [AoS and SoA](aos-soa.md).
+- **Take each member span once per loop**: per-element member property access rebuilds the span, which is slower.
 
 ## Very large arrays: NativeMemoryArray
 
 - For more than `Array.MaxLength` (~2 GB of bytes): native memory, `Span`/`Memory` slices, `IBufferWriter<T>`. C#-side only; `NativeArray<T>` stays for engine interop.
 - **Import**: do not import the three DLLs that its 1.2.2 `.unitypackage` puts into Assets/Plugins. System.Memory and System.Buffers are built into Unity since 2021.2 and System.Runtime.CompilerServices.Unsafe since 6.5; shipping those DLLs breaks the build or is dropped.
-- **Hot loops**: take a span once; its `long` indexer costs 2.4x an `int[]` loop on Mono.
+- **Hot loops**: take a span once; on Mono a loop over its `long` indexer is slower than one over an `int[]`.
