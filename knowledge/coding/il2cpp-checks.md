@@ -22,12 +22,12 @@ public static class HotMath
 
 ## Division by zero
 
-**Division**: with divide-by-zero checks off (the default), an integer division by zero or `int.MinValue / -1` is plain C++ division with undefined behaviour, not an exception as on Mono. Burst never checks either, even with safety checks forced on (x64 faults, ARM64 `sdiv` returns 0, and the optimizer deletes a check placed after the division). Check every run-time divisor before dividing.
+**Division**: with divide-by-zero checks off (the default), an integer division by zero or `int.MinValue / -1` is plain C++ division with undefined behaviour (a division by zero ended the Windows x64 player in 6000.7.1f1), not an exception as on CoreCLR and Mono. Burst never checks either, even with safety checks forced on (x64 faults, ARM64 `sdiv` returns 0, and the optimizer deletes a check placed after the division). Check every run-time divisor before dividing.
 
 ## Class-init tests and static fields
 
 - **Class-init tests (IL2CPP)**: `Math.Min`/`Max`/`Abs` call sites get a method prologue plus a `Math` class-init test (`Math.Min` stays a call), and a static method that reads a `static readonly` field gets the prologue and test in the caller and again in the inlined callee, while `const` folds away; `Mathf`, `Vector2`, `Vector3`, `Quaternion` and `Matrix4x4` call sites carry no test. Use `const` for numeric constants in hot IL2CPP code.
 - **Static fields in loops**: il2cpp 6000.6.11f1 runs the class-init test and call at most once per method call, but MSVC (Windows x64 Master and Release) reloads the static-fields pointer and the fields on every iteration, and `[Il2CppEagerStaticClassConstruction]` removes only the init test, not the reloads. So copy hot statics into locals before the loop: in a Windows x64 Master player a loop that reads two of them took about 7% less time. With `[Il2CppEagerStaticClassConstruction]` and no locals it took about 9% less ([numbers](../../numbers/il2cpp.md#static-fields-in-loops)).
-- **On Mono** a class with an explicit static constructor keeps an init check and an init-trampoline call at every access (the same loop ran about 1.4x slower than with field initializers, and fastest with locals), so use field initializers there ([Mono `static readonly` folding](method-calls.md#static-fields-on-mono)).
+- **On Mono** a class with an explicit static constructor keeps an init check and an init-trampoline call at every access (the same loop ran about 1.4x slower than with field initializers, and fastest with locals), so use field initializers there ([Mono `static readonly` folding](method-calls.md#static-fields-on-mono)). On CoreCLR both kinds of class cost the same once the code was warm.
 
 Source: https://docs.unity.com/en-us/engine/6000.7/manual/programming-environment/scripting-backends/il2cpp/il2cpp-runtime-checks

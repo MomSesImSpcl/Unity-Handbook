@@ -16,6 +16,7 @@ For code that must also run in a CoreCLR player, and for speed there: compile su
 
 - **Different runtime**: RyuJIT with tiered compilation (a quick first compile, then a recompile of hot methods) and the generational .NET GC instead of Boehm. Incremental GC is unavailable and the `GarbageCollector` setter throws ([GC modes](gc-modes.md)); `GC.Collect` works on every backend. Burst works alongside CoreCLR. Mono and IL2CPP measurements in this knowledge base do not carry over.
 - **Pinning**: `UnsafeUtility.PinGCObjectAndGetAddress` and `PinGCArrayAndGetDataAddress` are `[Obsolete]` in 6.7 (CS0618; they still work on Mono and IL2CPP) and throw `NotSupportedException` in the CoreCLR player, so third-party code that still calls them fails only there. Pin with `fixed` or `GCHandle.Alloc(obj, GCHandleType.Pinned)` plus `AddrOfPinnedObject`, released with `Free` instead of `ReleaseGCObject` ([costs](gchandle.md)).
+- **Field layout**: a struct that holds a reference does not keep declaration order, and a reference field that overlaps a value field throws `TypeLoadException` ([struct layout](struct-layout.md#size-and-field-order)).
 - **String hashes**: `string.GetHashCode` is randomized per process (never persist or send it).
 
 ## Speed
@@ -28,6 +29,7 @@ Figures: 6000.7.1f1 Windows x64 release players, CoreCLR with stripping Disabled
 - **`Vector<T>`**: hardware-accelerated: a `float` sum ran more than 3x faster than with four scalar accumulators (AVX2, 8 floats; [numbers](../../numbers/coreclr.md#vectort)). Mono and IL2CPP: [SIMD](managed-simd.md).
 - **Contended `lock`**: `Monitor` spins before it blocks, and .NET's `SpinLock` lost to `lock` from 6 threads ([numbers](../../numbers/coreclr.md#contended-lock)). Mono and IL2CPP: [locks](thread-sync.md#lock-and-spinlock).
 - **Dictionaries**: `new Dictionary<string,T>()` starts on the non-randomized ordinal comparer; hits with `string` and `int` keys were faster than on Mono and IL2CPP ([numbers](../../numbers/coreclr.md#strings-and-dictionaries)).
+- **Loops, structs, lookups, LINQ, copies**: each page names CoreCLR where it differs; all figures side by side with IL2CPP: [numbers](../../numbers/coreclr-il2cpp.md#iteration). What differs most from the habits for IL2CPP and Mono: random branches stay branches (bit masks pay, [branches](branches.md#branchless-code)), large structs are costly to sum with operators ([struct copies](struct-copies.md#operators-on-large-structs)), `Dictionary` wins from about 8 `int` keys on, and hand-written hash tables for `int` keys and hand-written sorts gain little or nothing.
 - **Garbage**: the GC is generational: a gen-0 collection took 0.02 ms with 1,000,000 live objects, a full collection took slightly longer than on Boehm (22.7 against 17-20 ms). Per-frame garbage still causes spikes: with 12,000 small objects per frame the worst frame spent 3.7 ms on allocation ([numbers](../../numbers/coreclr.md#gc)).
 
 ## Timing a CoreCLR player

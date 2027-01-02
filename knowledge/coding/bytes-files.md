@@ -47,7 +47,7 @@ Recommended default: every `byte[]` comes from a pool; fixed-size, long-lived da
 
 - **Up to 512 B, used only inside the method**: `stackalloc` into a `Span<byte>`. Never inside a loop body, whatever the size: the memory is freed only when the method returns, so allocate once before the loop and reuse the span. Async methods cannot use it: move the synchronous core into a method of its own.
 - **Larger or for a few frames**: `ArrayPool<byte>.Shared`. The rented array can be longer than you asked for: slice it to the real length. Arrays over 1,048,576 elements are never pooled. Return it in `finally`, and only when nothing else (job, callback, pending I/O) still holds it.
-- **Used every frame** (receive and send buffers), or large and long-lived: a resident buffer, allocated once at load and reused. `ArrayPool<T>.Shared` re-allocates its arrays after every GC on Mono, and in 6000.6 IL2CPP players a 64 KB `byte[]` after some (not in 6000.7.1f1).
+- **Used every frame** (receive and send buffers), or large and long-lived: a resident buffer, allocated once at load and reused. `ArrayPool<T>.Shared` re-allocates its arrays after every GC on Mono, and in IL2CPP players a 64 KB `byte[]` after some; CoreCLR players kept theirs.
 - Packet-reassembly buffers and resend queues are all ring buffers.
 - **Method signatures**: public methods take a `ReadOnlySpan<byte>` or `Span<byte>`, not an array; the method picks the storage inside. The whole table and larger `stackalloc` sizes: [buffers](buffers.md).
 

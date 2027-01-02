@@ -3,7 +3,8 @@
 For code that replaces or judges LINQ (`Any`, `First`, `Count`, `Where`, `Select`, `ToList`, `All`, `FirstOrDefault`), `yield return` methods and `foreach` loops.
 
 - LINQ is **banned** on hot paths as a policy, though not every call allocates. Use for loops plus a reused List.
-- What the calls allocate in Unity 6.6, which ships the pre-.NET 5 System.Linq, on sources held as `IEnumerable<int>` (Windows x64 Mono and IL2CPP Master players, Release not timed; [numbers](../../numbers/garbage.md#linq-calls)):
+- **CoreCLR** ships the .NET 10 System.Linq. `Any()`, `Count()`, `First()`, `Last()`, `All(p)`, `Sum()` and `Max()` on a `List<int>` allocated nothing there, `Sum` and `Max` over 1,000 `int`s were several times faster than a hand loop over the list, and `Where` plus `Select` plus `ToArray` cost little more than the result array ([numbers](../../numbers/coreclr-il2cpp.md#garbage-sources-and-temporary-memory)). The same calls cost about 4 to 130 times as long on IL2CPP, so code for both backends keeps the rule.
+- What the calls allocate on IL2CPP and Mono in Unity 6.6, which ships the pre-.NET 5 System.Linq, on sources held as `IEnumerable<int>` (Windows x64 Mono and IL2CPP Master players, Release not timed; [numbers](../../numbers/garbage.md#linq-calls)):
 
   | Call | Garbage per call |
   | --- | --- |
@@ -24,4 +25,4 @@ For code that replaces or judges LINQ (`Any`, `First`, `Count`, `Where`, `Select
 - Where a predicate stays, the methods of the concrete `List<T>` or array (`Find`, `FindIndex`, `Exists`, `TrueForAll`, `RemoveAll`, and the `Array` statics) are the allocation-free middle ground: an index loop over the backing array in the class-library source, with no enumerator, unlike `First(p)`, `Any(p)` or `All(p)`.
 - `List<T>.ForEach`, `RemoveAll` and `Find` make one delegate call per element; they allocate only for a capturing lambda or a method group.
 - `TrueForAll` and `Find` ran at least 3.6x faster than `All(p)` and `FirstOrDefault(p)`, which allocated a 33-41 B enumerator per call (Windows x64 players; [numbers](../../numbers/garbage.md#predicate-methods-of-listt)).
-- **Against a hand loop over a `List<T>`**: the hand loop skips the delegate call, but it was only as fast as `TrueForAll` and `Find` on IL2CPP, and slower on Mono, as the `List<T>` indexer checks version and bounds.
+- **Against a hand loop over a `List<T>`**: the hand loop skips the delegate call, but it was only as fast as `TrueForAll` and `Find` on IL2CPP, and slower on Mono, as the `List<T>` indexer checks version and bounds. On CoreCLR `TrueForAll` was slightly faster than the hand loop.

@@ -1,6 +1,6 @@
 # Native plug-ins: `[DllImport]`, P/Invoke, marshaling, call cost, calls from Burst
 
-For C# that calls C, C++ or system libraries. The timings and the results for `bool`, `char` and arrays come from Windows x64 Mono and IL2CPP Master players (6000.6.11f1); ARM64 was not measured. Native code that calls C#: [callbacks](build-runtime.md#native-code-that-calls-c) and [`[UnmanagedCallersOnly]`](function-pointers.md#function-pointers).
+For C# that calls C, C++ or system libraries. The timings and the results for `bool`, `char` and arrays come from Windows x64 Mono and IL2CPP Master players (6000.6.11f1); ARM64 was not measured, and on CoreCLR only the call cost (6000.7.1f1). Native code that calls C#: [callbacks](build-runtime.md#native-code-that-calls-c) and [`[UnmanagedCallersOnly]`](function-pointers.md#function-pointers).
 
 ## Parameters and return values
 
@@ -11,6 +11,7 @@ For C# that calls C, C++ or system libraries. The timings and the results for `b
 
 ## Call cost
 
+- **CoreCLR**: a trivial `[DllImport]` call took 2.3 ns, with `[SuppressGCTransition]` 1.7 ns, and an unmanaged function pointer was no faster (2.6 ns; [numbers](../../numbers/coreclr-il2cpp.md#calls-and-math)). Use that attribute only for native functions that return at once, do not block and do not call back into C#.
 - **Mono**: every native call goes through a non-inlined wrapper (6-9 ns) with no GC transition, so `[SuppressGCTransition]` does nothing. The wrapper costs about as much as cheap native work ([`Math.Sin` against native `sin`](../../numbers/method-calls.md#math-calls-on-mono)), so batching native calls pays more there than on IL2CPP.
 - **IL2CPP**: for a trivial C function `delegate* unmanaged[Cdecl]` was 1.6x faster than `[DllImport]` (on Mono both cost the same), and `[DllImport("__Internal")]` to an IL2CPP C++ source plug-in was the cheapest, because MSVC link-time code generation inlined it ([numbers](../../numbers/native-plugins.md#cost-per-call)).
 - `[DllImport("__InternalDynamic")]` (IL2CPP) resolves the symbol at runtime instead of link time, for plug-ins linked in only in some builds; the Unity Manual says it costs slightly more per call than `__Internal` (not timed).

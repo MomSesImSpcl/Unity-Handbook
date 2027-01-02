@@ -59,7 +59,7 @@ In order of strength:
 
    The branch's call is direct only when the method is non-virtual or an implicit interface implementation: if `Handle` overrides a virtual method, Mono and IL2CPP keep the vtable call after the test. It pays only when one receiver type dominates the call site.
 
-What `sealed` does in Unity 6.6:
+What `sealed` does on IL2CPP and Mono (on CoreCLR it makes calls direct):
 
 - It does not make override calls direct on IL2CPP or Mono (Roslyn emits the base method's token and both backends decide from it; MSVC `/LTCG` in Windows Master builds does not devirtualize either).
 - It turns an IL2CPP type test against the class into one pointer compare.

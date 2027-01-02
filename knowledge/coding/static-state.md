@@ -27,7 +27,7 @@ Read this whole page before you add a mutable static field, a static event, a si
 ## In players
 
 - **Players**: domain reload settings affect only Editor Play mode; players start with fresh statics.
-- The `[AutoStaticsCleanup]` generator's reset registration has no `UNITY_EDITOR` guard and compiles into players: once per cleaned type at type initialization it creates a delegate and a cleanup object, takes a lock, inserts into a list and adds a static constructor (on IL2CPP that brings class-initialization checks on static access from other types). It runs in each annotated type's static constructor at the type's first use, not at player start-up. In Windows x64 players that first use cost about 46 µs more on Mono (JIT included) and 1.4 µs more on IL2CPP Master than the same plain type, plus about 320 B, once per process, whatever the number of annotated fields ([numbers](../../numbers/static-state.md#first-use-of-an-annotated-type)). So prefer one annotated holder type with many fields over many annotated types, and on Mono keep the first use of annotated types off a hot first frame.
+- The `[AutoStaticsCleanup]` generator's reset registration has no `UNITY_EDITOR` guard and compiles into players: once per cleaned type at type initialization it creates a delegate and a cleanup object, takes a lock, inserts into a list and adds a static constructor (on IL2CPP that brings class-initialization checks on static access from other types). It runs in each annotated type's static constructor at the type's first use, not at player start-up. In Windows x64 players that first use cost about 46 µs more on Mono (JIT included) and 1.4 µs more on IL2CPP Master than the same plain type, plus about 320 B (CoreCLR not measured), once per process, whatever the number of annotated fields ([numbers](../../numbers/static-state.md#first-use-of-an-annotated-type)). So prefer one annotated holder type with many fields over many annotated types, and on Mono keep the first use of annotated types off a hot first frame.
 
 ## Setup at start-up: not in a module initializer
 
@@ -35,8 +35,9 @@ Put setup in `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.Subsystem
 
 - **IL2CPP** (Windows x64 Master players; Release not run): every module initializer, of assemblies used or not, inside runtime start-up, before the first `[RuntimeInitializeOnLoadMethod]` callback (`SubsystemRegistration`). Whether Unity APIs work inside an IL2CPP module initializer, which runs before engine start-up, was not tested.
 - **Mono** (Windows x64 players): an assembly's initializer right before its first `SubsystemRegistration` callback, and that of an assembly without callbacks only at its first called method, after the first frame; a small static method the JIT inlined into another assembly does not trigger it.
+- **CoreCLR**: not measured.
 - In the Editor a module initializer runs once per domain: with domain reload off not per Play session, so per-session setup in it is skipped from the second session on (6000.6.11f1).
-- Test a library that registers through a module initializer (MessagePack v4) in both backends.
+- Test a library that registers through a module initializer (MessagePack v4) in every backend you ship.
 
 ## Singletons that create themselves
 
