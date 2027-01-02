@@ -3,6 +3,20 @@
 From 2.27.0 on. Nothing older asks anything of you today; the
 [full list up to 3.13.1](https://github.com/MomSesImSpcl/Unity-Handbook/blob/v3.13.1/MIGRATION.md) is kept with that version.
 
+## Seventieth follow-up: switching points measured again in Unity 6.7
+
+3.19.0. Nothing to do. No knowledge page moved.
+
+- Rules that lost their figure in 3.18.0 have one from Unity 6.7 again, for CoreCLR and IL2CPP: weighted picks with changing weights, search for many words,
+  random lookups and prefetch in Burst, job dispatch and batch size, SoA in Burst, one `Update` per object, culture comparison, native containers and
+  allocators, parsing, exceptions, `ValueTask`, subnormal floats and common engine calls. All tables: `numbers/switching-points.md`.
+- **Changed advice:**
+  - Weighted picks: use the shift mask in the tree descent everywhere except on Mono. On CoreCLR the ternary form took 1.7-2x as long.
+  - Search for many words: on CoreCLR one `IndexOf` per word stays fastest up to 16 words; on IL2CPP the automaton pays from about 4.
+  - Prefetch: with 4 lookups at a time it gains nothing; use 16 or 32 at a time without prefetch. Over 256 MB neither batching nor prefetch gains much.
+  - One point: call `TransformPoint`, not the span form.
+  - On CoreCLR a `List<int>` reads slightly faster than `NativeList` and `UnsafeList` from managed code.
+
 ## Sixty-ninth follow-up: only figures from Unity 6.7
 
 3.18.0. Nothing to do. No knowledge page moved.

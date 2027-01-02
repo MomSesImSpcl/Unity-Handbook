@@ -13,7 +13,7 @@ Read this whole page before you write the code. It applies to `Update`, `LateUpd
 
 ## Many objects that update every frame
 
-When thousands of MonoBehaviours each have their own Update, the engine→managed per-object call overhead adds up regardless of the function body; a manager loop pays less per object. Move objects that scale (units, bullets, buffs) to the **manager pattern**:
+When thousands of MonoBehaviours each have their own Update, the engine→managed per-object call overhead adds up regardless of the function body; a manager loop pays less per object. 1,000 objects with an `Update` that adds `Time.deltaTime` to a field cost 0.11 ms per frame on IL2CPP and 0.15 ms on CoreCLR, one manager loop over the same components about 0.004 ms, over a plain array 0.001 ms; 10,000 cost 1.0 and 1.5 ms against 0.03 ms ([numbers](../../numbers/switching-points.md#one-update-per-object-or-a-manager)). Move objects that scale (units, bullets, buffs) to the **manager pattern**:
 
 ```csharp
 // One UnitSystem.Update() that for-loops over List<Unit> calling unit.Tick(dt)

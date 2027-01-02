@@ -8,11 +8,11 @@ Visibility for many objects, no library needed: `OnBecameVisible`/`OnBecameInvis
 
 ## Many points or vectors through one Transform
 
-Batch engine calls: for many points or vectors use the 6.6 `Transform` span methods (`TransformPoints`, `InverseTransformPoints`, `TransformDirections`, `InverseTransformDirections`, `TransformVectors`, `InverseTransformVectors`; input and output spans, or one span converted in place). `TransformPoints` was faster than per-point `TransformPoint` and than a loop over a cached `localToWorldMatrix`, more so with many points: no size threshold, no allocation.
+Batch engine calls: for many points or vectors use the 6.6 `Transform` span methods (`TransformPoints`, `InverseTransformPoints`, `TransformDirections`, `InverseTransformDirections`, `TransformVectors`, `InverseTransformVectors`; input and output spans, or one span converted in place). `TransformPoints` was faster than per-point `TransformPoint` and than a loop over a cached `localToWorldMatrix`, more so with many points, and does not allocate. Against per-point `TransformPoint`: 4.3x faster on IL2CPP and 2.6x on CoreCLR at 10 points, 9x and 13x at 1,000. For a single point call `TransformPoint`: the span form took 1.1x as long on IL2CPP and 3x on CoreCLR ([numbers](../../numbers/switching-points.md#engine-calls)).
 
 ## Activating many GameObjects
 
-`GameObject.SetGameObjectsActive` (`ReadOnlySpan<EntityId>` or `NativeArray<EntityId>`) is not a speed-up: hardly faster than a `SetActive` loop on Mono and not faster on IL2CPP, because the per-object native activation dominates.
+`GameObject.SetGameObjectsActive` (`ReadOnlySpan<EntityId>` or `NativeArray<EntityId>`) is not a speed-up: hardly faster than a `SetActive` loop on Mono and not faster on IL2CPP and CoreCLR (200 objects, 0.29 and 0.34 µs per call either way), because the per-object native activation dominates.
 
 ## Player loop systems
 

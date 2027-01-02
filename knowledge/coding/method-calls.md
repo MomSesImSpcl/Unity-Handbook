@@ -75,7 +75,7 @@ What `sealed` does on IL2CPP and Mono (on CoreCLR it makes calls direct):
 
 ## Exceptions
 
-- No `throw` as control flow on hot paths: use `TryXxx` methods. A throw caught one frame up cost 5.9 µs on IL2CPP and 1.7 µs on CoreCLR, `int.TryParse` 0.05 and 0.01 µs (6000.7.1f1 Windows x64 players; [numbers](../../numbers/coreclr-il2cpp.md#calls-and-math); other IL2CPP platforms not measured). Each extra frame adds time, more on Mono than on IL2CPP, so Play Mode overstates deep throws.
+- No `throw` as control flow on hot paths: use `TryXxx` methods. A throw caught one frame up cost 5.9 µs on IL2CPP and 1.7 µs on CoreCLR, `int.TryParse` 0.05 and 0.01 µs (6000.7.1f1 Windows x64 players; [numbers](../../numbers/coreclr-il2cpp.md#calls-and-math); other IL2CPP platforms not measured). Each extra frame adds time: 31 frames up it cost 13 µs on IL2CPP and 15 µs on CoreCLR ([numbers](../../numbers/switching-points.md#parsing-exceptions-and-async)). Mono adds more than IL2CPP, so Play Mode overstates deep throws.
 - A cached exception saves little and keeps a stale stack trace on IL2CPP.
 
 ## Static fields on Mono
