@@ -37,4 +37,4 @@ look.Grain(FilmGrainLookup.Thin2, 0.3f, 0.7f);
 
 **Abandoned place**: Wasteland with ambient "#5C6A66", temperature -6, saturation -28 and light shafts through openings. **Paranoia**: a normal look for most of the time; change one thing for a few seconds, for example `Fringes(0.6f)` with a slow vignette pulse.
 
-Values are artistic starts, rendered on one test courtyard; [what was checked](../../research/post-processing-authoring/coverage.md).
+Values are artistic starts, rendered on one test courtyard; [what was checked](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/post-processing-authoring/coverage.md).

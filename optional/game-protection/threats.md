@@ -66,4 +66,4 @@ Steps 1, 3, 4 and 5 cost players nothing. Step 6 delays; it does not prevent. OW
 
 What the other side needs, what is at risk, what it would cost you, which measure answers it, what stays exposed, how you would notice, and what you do then. One line each is enough. A threat without a cost for you needs no measure.
 
-*Evidence: [findings](../../research/game-protection/findings/threat-model.md) T-F01 to T-F21. The table of who does what is reasoning from them, not a measurement.*
+*Evidence: [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/threat-model.md) T-F01 to T-F21. The table of who does what is reasoning from them, not a measurement.*

@@ -1,6 +1,6 @@
 # Axes, units and defaults
 
-Unity 6.7. Open when: writing particle modules from C#. Most of these go wrong without an error message. "Measured" means checked in 6000.7.1f1 ([checks](../../research/particles/coverage.md)).
+Unity 6.7. Open when: writing particle modules from C#. Most of these go wrong without an error message. "Measured" means checked in 6000.7.1f1 ([checks](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/particles/coverage.md)).
 
 ## Which way a shape emits
 

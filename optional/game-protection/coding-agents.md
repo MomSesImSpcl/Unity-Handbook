@@ -49,4 +49,4 @@ An agent reads files, sends parts of them to a model provider, runs commands and
 **Check:** ask an agent in your set-up to list the credentials and repositories it can read. Everything it finds is what a manipulated agent could take.
 **Undo:** settings only. What was sent to a provider follows its retention terms.
 
-*Evidence: [findings](../../research/game-protection/findings/coding-agents.md) A-F01 to A-F22. The team rules in the last list are reasoning.*
+*Evidence: [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/coding-agents.md) A-F01 to A-F22. The team rules in the last list are reasoning.*

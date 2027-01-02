@@ -63,4 +63,4 @@ Not legal advice. Law differs by country; each statement here names its own. **A
 
 **Check:** once a year, take one old release and prove from the archive alone what you made, when, and who transferred the rights.
 
-*Evidence: [findings](../../research/game-protection/findings/detection-legal.md) L-F01 to L-F21. Trademark registration, monitoring terms of other stores and US patents on mechanics were not researched. The US cases were read in an encyclopedia, not in the decisions. Forms of Apple, Epic and itch.io were not read. Steps and search methods are reasoning.*
+*Evidence: [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/detection-legal.md) L-F01 to L-F21. Trademark registration, monitoring terms of other stores and US patents on mechanics were not researched. The US cases were read in an encyclopedia, not in the decisions. Forms of Apple, Epic and itch.io were not read. Steps and search methods are reasoning.*

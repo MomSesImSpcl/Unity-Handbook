@@ -45,4 +45,4 @@ look.Grain(FilmGrainLookup.Medium3, 0.35f, 0.6f);
 - Must stay readable: enemies need a bright edge or a bright background. Move lights, not sliders.
 - Gray soup: ambient darker, contrast stays. Faces black: ambient "#40444C".
 
-Values are artistic starts, rendered on one test courtyard; [what was checked](../../research/post-processing-authoring/coverage.md).
+Values are artistic starts, rendered on one test courtyard; [what was checked](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/post-processing-authoring/coverage.md).

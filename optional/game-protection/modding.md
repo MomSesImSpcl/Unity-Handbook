@@ -54,4 +54,4 @@ Mods are normal use, not an attack. They extend the life of many PC games and co
 **Check:** load a mod with a wrong type, a huge picture, a path outside the folder and an endless loop: the game keeps running and names the mod. Load last version's sample mod after each update.
 **Undo:** a switch "start without mods". Published API parts cannot be taken back without breaking mods, so begin small.
 
-*Evidence: [findings](../../research/game-protection/findings/modding.md) M-F01 to M-F13. Border rules, limits and the multiplayer part are reasoning.*
+*Evidence: [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/modding.md) M-F01 to M-F13. Border rules, limits and the multiplayer part are reasoning.*

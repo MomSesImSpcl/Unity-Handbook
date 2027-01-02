@@ -52,4 +52,4 @@ Give one build per outlet with a visible name or number, a fixed end, and only t
 **Check:** an account that is not invited cannot download; a removed tester cannot start or update; after the end date nothing works that needs the server.
 **Undo:** switch the test app off, ban its keys, delete the environment.
 
-*Evidence: [findings](../../research/game-protection/findings/prerelease.md) P-F01 to P-F16. The first table and the order of steps are reasoning; no source confirmed that removing a tester removes installed files, so assume it does not.*
+*Evidence: [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/prerelease.md) P-F01 to P-F16. The first table and the order of steps are reasoning; no source confirmed that removing a tester removes installed files, so assume it does not.*

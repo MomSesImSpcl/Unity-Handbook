@@ -96,7 +96,7 @@ The server program is then in the hands of strangers, like the client. There are
 - Obfuscation removed the method name from the server, and the item names only with text encryption. The class name stayed in `globalgamemanagers.assets`: give such a class a neutral name.
 - Linux servers were built and searched with the same result, but not run.
 
-*Evidence: [own test](../../research/game-protection/benchmarks/README.md#1-exposure-test-what-do-the-shipped-files-contain), servers that players host.*
+*Evidence: [own test](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/benchmarks/README.md#1-exposure-test-what-do-the-shipped-files-contain), servers that players host.*
 
 ## What it costs
 
@@ -114,4 +114,4 @@ The server program is then in the hands of strangers, like the client. There are
 **Check:** the client build contains no server class name and no table that belongs on the server; the messages to a test account contain nothing the player should not know; an account without the right gets no answer.
 **Undo:** hard. Data formats and accounts depend on it. Try it on one system first.
 
-*Evidence: [findings](../../research/game-protection/findings/server-authority.md) V-F01 to V-F17. Netcode statements come from package manuals of versions 2.7 and 1.9.3. The first table and the cost questions are reasoning.*
+*Evidence: [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/server-authority.md) V-F01 to V-F17. Netcode statements come from package manuals of versions 2.7 and 1.9.3. The first table and the cost questions are reasoning.*

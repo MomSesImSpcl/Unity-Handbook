@@ -61,4 +61,4 @@ Any hit goes back to the table above. What stays: the names and logic of the fea
 **Check:** the three steps run on the build machine and stop the upload on a hit.
 **Undo:** each row is one build setting or one packaging step. Going back to Mono needs a full test, as does going to IL2CPP.
 
-*Evidence: [findings](../../research/game-protection/findings/code-exposure.md) C-F01 to C-F19 and the exposure test in [benchmarks](../../research/game-protection/benchmarks/README.md). "Easy" and "harder" are judgments, not measured times.*
+*Evidence: [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/code-exposure.md) C-F01 to C-F19 and the exposure test in [benchmarks](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/benchmarks/README.md). "Easy" and "harder" are judgments, not measured times.*

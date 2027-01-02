@@ -150,4 +150,4 @@ Run steps 1 to 5 automatically on each release build. Keep a plain build of ever
 **Check:** the names of the protected classes are gone from the build, and steps 1 to 7 pass.
 **Undo:** switch the build step off and build again. Do it once before the first release to prove that the project does not depend on the tool.
 
-*Evidence: [findings](../../research/game-protection/findings/obfuscation-products.md) O-F01, O-F13, O-F17 to O-F22, O-F24 to O-F38, and [threat model](../../research/game-protection/findings/threat-model.md) T-F06, T-F07, T-F12. Rows with basis R are untested.*
+*Evidence: [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/obfuscation-products.md) O-F01, O-F13, O-F17 to O-F22, O-F24 to O-F38, and [threat model](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/threat-model.md) T-F06, T-F07, T-F12. Rows with basis R are untested.*

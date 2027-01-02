@@ -31,4 +31,4 @@ Day and night: bake or blend the indirect light ([probes](probe-performance.md))
 
 Check a walk through the fullest place: no pop at the border, shadows stay on the important lamps, worst frame and not only the average.
 
-Sources: [Unity optimization](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/shadows-in-urp/shadows-optimization); [measurements](../../research/lighting-shadow-performance/measurements.md). The budget split and fade times are starting points, not measured.
+Sources: [Unity optimization](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/shadows-in-urp/shadows-optimization); [measurements](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/lighting-shadow-performance/measurements.md). The budget split and fade times are starting points, not measured.

@@ -56,4 +56,4 @@ A "no" or silence on 1, 4 or 6 rules a product out for a game that will be patch
 **Check:** the test list in [obfuscation](obfuscation.md).
 **Undo:** keep the tool as a separate build step, and prove once that a release without it works.
 
-*Evidence: [findings](../../research/game-protection/findings/obfuscation-products.md) O-F01 to O-F34, class V unless noted there; missing numbers were entries that only described a paid product. The choices are reasoning.*
+*Evidence: [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/obfuscation-products.md) O-F01 to O-F34, class V unless noted there; missing numbers were entries that only described a paid product. The choices are reasoning.*

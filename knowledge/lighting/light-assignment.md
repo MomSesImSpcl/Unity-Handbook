@@ -2,7 +2,7 @@
 
 Unity 6.7 / URP 17.7. Open when a light, a second directional light or large light ranges make the GPU slow, for a high `Forward+ Setup` time, missing lights, or light cookies. How many lights at all: [many lights](many-lights.md). Which path: [rendering path](rendering-path-selection.md).
 
-**Range and overlap decide, not the count.** Every pixel shades each light whose range covers it: with 225 lights of 8 m the GPU frame took 1.7 ms, with 64 of 30 m 4.1 ms, with none 0.6 ([conditions](../../research/lighting-shadow-performance/measurements.md)). Rendering Debugger > Lighting > **Lighting Complexity** shows the overlap.
+**Range and overlap decide, not the count.** Every pixel shades each light whose range covers it: with 225 lights of 8 m the GPU frame took 1.7 ms, with 64 of 30 m 4.1 ms, with none 0.6 ([conditions](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/lighting-shadow-performance/measurements.md)). Rendering Debugger > Lighting > **Lighting Complexity** shows the overlap.
 
 | Change | How | Risk |
 | --- | --- | --- |
@@ -23,4 +23,4 @@ Unity 6.7 / URP 17.7. Open when a light, a second directional light or large lig
 
 **Own shader**: loop, keywords and why lights are missing in Forward+: [custom lighting](../shader-authoring/custom-lighting.md). Use URP's attenuation; a plain `1/d` changes the picture.
 
-Sources: ForwardLights.cs, UniversalRenderPipeline.cs, LightCookieManager.cs; [light limits](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/light-limits-in-urp); [findings](../../research/lighting-shadow-performance/findings.md)
+Sources: ForwardLights.cs, UniversalRenderPipeline.cs, LightCookieManager.cs; [light limits](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/light-limits-in-urp); [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/lighting-shadow-performance/findings.md)

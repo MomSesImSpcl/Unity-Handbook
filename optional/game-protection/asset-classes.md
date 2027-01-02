@@ -32,4 +32,4 @@
 
 **Check:** for the most valuable asset of each row, look at the built data and confirm that nothing from the column "Can stay with you" is there.
 
-*Evidence: [findings](../../research/game-protection/findings/assets.md) S-F01, S-F02, S-F03, S-F18. The table is reasoning from how a Player works, not a measurement of recovery quality. Licenses differ; read them.*
+*Evidence: [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/assets.md) S-F01, S-F02, S-F03, S-F18. The table is reasoning from how a Player works, not a measurement of recovery quality. Licenses differ; read them.*

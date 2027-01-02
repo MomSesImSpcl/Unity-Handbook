@@ -24,14 +24,13 @@ An agent that writes Unity code finds and applies the right rules by itself, whi
 | other folders of `knowledge/` | rendering, shaders, authoring, recipes, platforms, packages; each with an `INDEX.md` |
 | `optional/game-protection/` | opt-in module, off by default; never linked from `knowledge/`. Each method has a section in `switches.md` and an entry in the README table. A new method goes into a new category, or an old `true` for its category would switch it on without a decision |
 | `utilities/` | a Unity package in its own small Unity project, with its own [rules](utilities/AGENTS.md), version and releases. A pull request changes either the package or the handbook, not both |
-| `research/` | sources and findings; agents that use the plugin never read them |
 
 An **entry page** holds what most code of that kind needs. Its first sentences name the cases in the words people search for, its last section, "Open only if", names each detail page with the case it is for. A **detail page** holds what only some of that code needs. Topics that only matter on demand (ECS, build settings, choosing a library, reviews) have a table row that names the trigger. One-off guides and settings stay out of the table.
 
 ## Add a rule
 
 1. **Search first**, with the words an agent would use. The rule exists: improve it where it stands. Each rule has one place; other pages link to it.
-2. **Have proof.** Write down what the source says in `research/findings/`, with address, version and date, or your own measurement with its setup. No source and no measurement means no rule. A vendor's claim is not a measurement.
+2. **Have proof.** Write down what the source says in `findings/` of [Unity-Handbook-Research](https://github.com/MomSesImSpcl/Unity-Handbook-Research), a repository of its own so that the plugin stays small, with address, version and date, or your own measurement with its setup. No source and no measurement means no rule. A vendor's claim is not a measurement.
 3. **Pick the page by what someone writes**, not by technology. Most code of that kind needs the rule: entry page. Only some does: detail page, linked with its case. A rule whose breach fails silently stands on the entry page, because nobody looks for it.
 4. **Word it so that it cannot be applied wrongly.** Condition, exception, trade-off, version, platform and backend stand next to the rule. No ranking without its condition. For libraries and packages: one measured pick per job. uGUI and UI Toolkit are not ranked. A performance rule that could cost a security check names the form that keeps both; without one, [security wins](knowledge/coding/project-conventions.md#security-before-speed).
 5. **Numbers** that are needed to choose or to write the code stay in the rule. Numbers that only prove it go to `numbers/`, linked from the rule. Only figures measured in the Unity version that `plugin.config.json` names: after a move to a new version, replace the old ones or take them out, never relabel them.
