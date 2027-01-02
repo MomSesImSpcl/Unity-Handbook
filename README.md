@@ -141,8 +141,7 @@ templates/CachedLampShadows.*    shadows of lamps that never move, drawn once: c
 templates/SoundPlayer.cs         sounds from cue assets (SoundCue.cs) with a voice pool; Music.cs, MusicPart.cs: music in step
 templates/UprightSprite.cs       2D character as an upright card in a 3D scene, with shadow; shader in shaders/
 templates/PlantField.cs          plants in a side view that bend and swing back; PlantStrip.cs, shader in shaders/
-templates/RequestGuard.cs        limits how often a player may ask for something, for servers and hosts; RequestTests.cs: tests for your own requests
-templates/ModLoader.cs           data mods: finds, checks and orders them, switches off broken ones, starts without mods after a crash
+templates/RequestTests.cs        tests for your own requests from players and for data from outside
 templates/SaveFile.cs            save file with checksum and backup that survives a crash; AutoSave.cs writes it on a worker; SaveTests.cs
 templates/SaveParts.cs           several systems and the objects of a scene in one save: SavedWorld.cs, SavedObject.cs, SaveRegistry.cs, SaveBuildCheck.cs
 templates/SlotInfo.cs            title, date and picture for the menu with the save slots; SlotPicture.cs takes the picture
