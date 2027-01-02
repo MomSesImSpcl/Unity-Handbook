@@ -25,7 +25,7 @@ Read this whole page before you write the code. It applies when the game loads s
 
 ## A loader to start from
 
-Copy [`templates/ModLoader.cs`](../../templates/ModLoader.cs) (tests: [`ModLoaderTests.cs`](../../templates/ModLoaderTests.cs)) unless the project has a loader already. It finds the mods, checks their descriptions, puts them into an order and keeps the game running when one is broken. Your part is the reader for what a file means, with the checks below. For a game that only loads single levels or pictures it is too much: there `TryResolve` below and your reader are enough.
+Use [`ModLoader`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/Utilities/ModLoader.cs) from the package `com.momsesimspcl.utilities` 6.0 or newer (`using MomSesImSpcl.Utilities;`) unless the project has a loader already. Without the package, or below Unity 6000.6, copy that file from this plugin. It finds the mods, checks their descriptions, puts them into an order and keeps the game running when one is broken. Your part is the reader for what a file means, with the checks below. For a game that only loads single levels or pictures it is too much: there `TryResolve` below and your reader are enough.
 
 - **One folder per mod with a `mod.json`**: id, name, version, version of your mod format (`api`), required mods with their lowest version. Keep the format free of any one store: a store only delivers folders.
 - **The id never changes** and names the mod's section in a save. Names for content are `mod id:own name`, so two mods never collide by accident.

@@ -46,7 +46,7 @@ Reliable delivery means that a message arrives once per connection. It does not 
 
 - **State answers most of it**: `taken`, "door is open", "already voted". Prefer requests that name the wanted state (`SetOpen(true)`) to toggles.
 - **Where a repeat would give or cost something again** (buy, craft, open a pack, claim): the client creates an id per click and sends it with every repeat; the server keeps the ids it has carried out with parameters and result. A repeat gets the stored result, the same id with other parameters is refused. In memory for a match, in the same database transaction for lasting items ([transactions](transactions.md#the-same-request-again)).
-- **Where a repeat must do nothing and the match keeps the state** (ability, purchase within a round, vote): the client counts its requests of one kind and sends the number, a repeat keeps its number. [`templates/RequestGuard.cs`](../../templates/RequestGuard.cs) lets each number through once, refuses those 64 or more behind the newest, and holds the limit per player as well. It remembers no result: answer a repeat with the current state. A new connection gets a new guard.
+- **Where a repeat must do nothing and the match keeps the state** (ability, purchase within a round, vote): the client counts its requests of one kind and sends the number, a repeat keeps its number. [`RequestGuard`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/Utilities/RequestGuard.cs) from the package `com.momsesimspcl.utilities` 6.0 or newer (`using MomSesImSpcl.Utilities;`) lets each number through once, refuses those 64 or more behind the newest, and holds the limit per player as well. It remembers no result: answer a repeat with the current state. A new connection gets a new guard.
 - **Sequence numbers** for inputs and for state where only the newest counts: ignore everything not newer, compared as `(int)(a - b) > 0` for `uint` and `(short)(a - b) > 0` for `ushort`, so that wrap-around works.
 - **Reconnect**: the account keeps its state, the connection does not. End the old connection of the account before the new one gets rights, look the player up by connection for every request, and store no permission in the client's message.
 - **Disconnect in the middle** of a trade or craft: the server finishes or undoes it by itself.
@@ -64,27 +64,14 @@ Everything that reaches a client can be read there, whether the UI shows it or n
 
 ## Limits per player
 
-One small struct per player and kind of request: no allocation, no timer, no dictionary per message. **Keep it in a plain field or an array element.** In a property, a `readonly` field or a `List<T>` the call changes a copy, compiles, and limits nothing. Requests with a number use `RequestGuard` instead, whose file already contains this struct.
+One small struct per player and kind of request, [`RateLimit`](../../utilities/Packages/com.momsesimspcl.utilities/Runtime/Utilities/RequestGuard.cs) from the same package: no allocation, no timer, no dictionary per message. Without the package, or below Unity 6000.6, copy the file from this plugin; it needs nothing else. **Keep it in a plain field or an array element.** In a property, a `readonly` field or a `List<T>` the call changes a copy, compiles, and limits nothing. Requests with a number use `RequestGuard` instead, which contains this limit.
 
 ```csharp
-public struct RateLimit
-{
-    float tokens;
-    double last;
+// Make a new one when a player joins or takes over a slot. Time: running time of the server, never the wall clock.
+player.chatLimit = new RateLimit(Time.unscaledTimeAsDouble, 4);
 
-    // Make a new one when a player joins or takes over a slot. now: running time of the server, never the wall clock.
-    public RateLimit(double now, float burst) { last = now; tokens = burst; }
-
-    // burst: how many may arrive at once after a network hiccup; at least 1, or nothing ever passes.
-    public bool Allow(double now, float perSecond, float burst)
-    {
-        tokens = Math.Min(burst, tokens + (float)(now - last) * perSecond);
-        last = now;
-        if (tokens < 1f) return false;
-        tokens -= 1f;
-        return true;
-    }
-}
+// 2 per second in the long run, 4 at once after a network hiccup; the burst is at least 1, or nothing ever passes.
+if (!player.chatLimit.Allow(Time.unscaledTimeAsDouble, 2, 4)) return;
 ```
 
 - Pick the rate from what a fast human or the game's cooldown can do, with a burst of one or two seconds, but at least 1: after a lag spike honest clients deliver everything at once.

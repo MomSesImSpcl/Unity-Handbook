@@ -3,6 +3,16 @@
 From 2.27.0 on. Nothing older asks anything of you today; the
 [full list up to 3.13.1](https://github.com/MomSesImSpcl/Unity-Handbook/blob/v3.13.1/MIGRATION.md) is kept with that version.
 
+## Sixty-sixth follow-up: request guard and mod loader are in the package
+
+3.16.0. Nothing to do for existing copies: they keep working.
+
+- `templates/RequestGuard.cs` and `templates/ModLoader.cs` moved with their tests into the package `com.momsesimspcl.utilities` 6.0
+  (`Runtime/Utilities/`, namespace `MomSesImSpcl.Utilities`). Updates reach your project with the package, and the files no longer have to be copied.
+- If you replace your copy by the package: `RequestGuard.Window` is `WINDOW` and `Mod.ManifestName` is `MANIFEST_NAME` now. Everything else is the same.
+- `knowledge/coding/player-requests.md` shows how to use `RateLimit` instead of repeating its code.
+- The package itself lost parts that nobody used. What to use instead: [its own migration page](utilities/Packages/com.momsesimspcl.utilities/MIGRATION.md).
+
 ## Sixty-fifth follow-up: long samples are tested files now
 
 3.15.0. No page moved and no heading changed. The save format is the same: files that the old sample wrote still load.
