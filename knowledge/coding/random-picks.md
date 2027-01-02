@@ -16,11 +16,10 @@ The table does not change after it is built:
 
 One update plus one pick per operation, `int` weights:
 
-- **For a few items** scan a flat weight array.
-- **For many items** use a 1-based Fenwick tree of n + 1 entries with a branch-free descent in the backend's form:
-  - in Burst the shift mask `m = ~((r - v) >> 31)` (a ternary stays a branch there); it needs `r` and the node values non-negative and below 2^31;
-  - on Mono and IL2CPP `m = v <= r ? -1 : 0` (compiled to `cmov`).
-- With that descent the tree beats the scan from fewer items in a Burst AVX2 job than on Mono and IL2CPP (MSVC); with an `if` descent it needs more items on all three.
+- **Up to about 16 items** scan a flat weight array.
+- **For more items** use a 1-based Fenwick tree of n + 1 entries with a branch-free descent, `m = ~((r - v) >> 31)`, `p += step & m`, `r -= v & m`. It needs `r` and the node values non-negative and below 2^31.
+- With that descent the tree beat the scan from 32 items in Burst (AVX2) and on IL2CPP (MSVC) and from 64 on CoreCLR; at 16 (on CoreCLR 32) both were about equal. At 1,024 items it took 33-39 ns against 199-338 ns ([numbers](../../numbers/switching-points.md#weighted-picks-with-changing-weights)).
+- **The form matters**: on CoreCLR `m = v <= r ? -1 : 0` and an `if` descent both took 1.7-2x as long, so the tree paid only from 256 items; in Burst an `if` took 1.7-1.9x as long and paid from 128 (a ternary stays a branch there). On IL2CPP all three forms were about equally fast. On Mono use the ternary, which compiles to `cmov` there; the shift mask was not timed.
 - A prefix-sum array rebuilt per update loses to the tree at every size.
 - Not measured: X64_SSE2 and X64_SSE4 Burst targets, clang-built IL2CPP, ARM64, skewed picks.
 

@@ -20,8 +20,8 @@ string s = string.Create(len, state, (span, st) => { /* fill span directly */ })
 // Pass data through state so the lambda captures nothing (C# 9 static lambdas enforce it).
 ```
 
-- **Input in UTF-8 bytes**: `Utf8Parser.TryParse` on the bytes was faster than `int.TryParse` on characters, on Mono and IL2CPP.
-- **`TryFormat` instead of `ToString()`** for an `int`: faster on Mono and IL2CPP, and 0 B. For `float`, `"G9"` with `InvariantCulture` was measured on Mono x64 only (0 B). `float` and `double` text loses precision by default: [float and double text](float-text.md).
+- **Input in UTF-8 bytes**: `Utf8Parser.TryParse` on the bytes was faster than `int.TryParse` on characters: 2.0x on IL2CPP, 1.6x on CoreCLR, also faster on Mono ([numbers](../../numbers/switching-points.md#parsing-exceptions-and-async)).
+- **`TryFormat` instead of `ToString()`** for an `int`: 3.5x faster on IL2CPP, 1.9x on CoreCLR, also faster on Mono, and 0 B. For `float`, `"G9"` with `InvariantCulture` was measured on Mono x64 only (0 B). `float` and `double` text loses precision by default: [float and double text](float-text.md).
 - **`string.Create`** is fast for text with numbers: a log line with 4 `int`s took less time than with a cached `StringBuilder` (2.5x faster on IL2CPP, 1.3x on CoreCLR, 6000.7.1f1). For joining strings it was not faster than `string.Join` or a cached `StringBuilder` on Mono x64.
 
 ## What a span cannot do

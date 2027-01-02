@@ -10,19 +10,19 @@ For loops that jump through memory instead of walking one array from start to en
 
 ## Many independent random lookups in Burst
 
-For a frame that performs many independent random lookups (hash probes, tree descents, spatial-grid queries for many agents) over data beyond L2. Tested with Burst 2.0.0, AVX2, one thread, on tables of 1 to 256 MB; smaller tables not timed.
+For a frame that performs many independent random lookups (hash probes, tree descents, spatial-grid queries for many agents) over data beyond L2. Tested with Burst 2.0.0, AVX2, one thread, on tables of 128 KB to 256 MB ([numbers](../../numbers/switching-points.md#random-lookups-and-prefetch-in-burst)).
 
 - **Batch independent lookups**: advance a batch of queries one step each per iteration, with per-lane state in local variables, instead of finishing one query before starting the next. The core overlaps independent misses; a dependent chain exposes each one.
-- **Batch size**: 16 queries at a time were the fastest batch for large tables; for the smallest one, 32 were faster still. The gain over one at a time shrinks as the table grows.
+- **Batch size**: 32 queries at a time were fastest up to 1 MB (about 6x against one at a time), 16 to 32 at 8 MB (2.2x). At 256 MB batching gained almost nothing (at most 1.08x): with a short loop body the core already overlaps whole queries by itself. A body with more work per step leaves it less to overlap and was not timed there.
 
 ## Prefetch in Burst
 
-- **Default: leave prefetch out.** Exceptions, described below: batches of 4 or 8 lanes, independent lookups with a heavy body, a bare lookup body over a table far beyond the cache.
+- **Default: leave prefetch out.** Exceptions, described below: batches of 8 lanes over a table up to 8 MB, independent lookups with a heavy body, a bare lookup body over a table far beyond the cache.
 - **`Common.Prefetch`** in Burst (`Unity.Burst.Intrinsics`): `Common.Prefetch(pointer, ReadWrite, Locality)` compiles to `prefetcht0`/`t1`/`t2`/`nta` by locality on X64_SSE4 and AVX2 (the write hint gives the same instructions as a read, never `prefetchw`) and to `prfm` on ARM64; which cache level each hint fills differs by microarchitecture.
-- **With batched lookups**: batch first, and with 16 lanes leave prefetch out: it slowed them, except with the smallest table. A prefetch of each lane's next address one round ahead helped batches of 4 and 8 lanes.
-- **With independent lookups and a heavy body** (`acc += Mix(T[Idx[i]])`, a 12-step dependent body, prefetching `T + Idx[i + d]`): faster at the best distance `d`, which is a few elements ahead for an L3-resident table and more for one in DRAM. Distance 1 gave only part of the time saved, and a distance that is too large loses again.
-- **With a bare lookup-and-add body**: `HighTemporalLocality` gained nothing at any distance. `NoTemporalLocality` gained over a table far beyond the cache and nothing over an L3-resident one, so leave prefetch out except for tables far beyond the cache.
-- So prefetch paid only when the body left misses exposed, placed several iterations ahead (more for DRAM-resident than for L3-resident data). In other loop shapes leave it out: it can slow the code down. If you time one, keep a prefetch only when it gains.
+- **With batched lookups**: batch first, with 16 or 32 lanes and without prefetch. A prefetch of each lane's next address one round ahead made 8 lanes 1.2-1.5x faster up to 8 MB, but 16 or 32 lanes without it were faster still. With 16 lanes it gained only over 1 MB (1.14x), where 32 lanes without it were still faster. With 4 lanes it gained nothing, and at 256 MB it slowed every batch by 6-13%.
+- **With independent lookups and a heavy body** (`acc += Mix(T[Idx[i]])`, a 12-step dependent body, prefetching `T + Idx[i + d]`): 1.9-2.1x faster at 8 MB (L3) with a distance `d` of 4 to 16, 1.13-1.15x at 256 MB (DRAM) with any `d` from 2 to 32. Start with 8. At 8 MB distance 1 gave only 1.3-1.4x, and 32 lost about 6-9% again.
+- **With a bare lookup-and-add body**: `HighTemporalLocality` gained nothing at any distance. `NoTemporalLocality` gained 1.1x over a 256 MB table and about 1.05x over an 8 MB one, so leave prefetch out except for tables far beyond the cache.
+- So prefetch paid only when the body left misses exposed, placed several iterations ahead. In other loop shapes leave it out: it can slow the code down. If you time one, keep a prefetch only when it gains.
 
 ## Power-of-two strides and row widths
 
