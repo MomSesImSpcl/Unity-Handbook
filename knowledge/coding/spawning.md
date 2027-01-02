@@ -61,8 +61,8 @@ Disabling or destroying a collider (or its GameObject) inside a trigger sends no
 
 ## `Instantiate` without a pool
 
-- **Set parent and pose when instantiating**: `Instantiate(prefab, parent)` or `Instantiate(prefab, position, rotation, parent)`, not `Instantiate` followed by `SetParent` and position writes (each write is another transform change). It saves roughly 10-30% per object, so it matters at hundreds of spawns per frame; one probe version showed the opposite, so treat the gain as likely, not certain ([numbers](../../numbers/spawning.md#instantiate)). Pooling, which removes the instantiation, is the larger lever.
-- **No `AddComponent` in per-frame spawning**: Unity checks for duplicate and required components on every call; `new GameObject` plus three `AddComponent` calls cost about 1.2x `Instantiate` of a template with the same components (mobile not measured; [numbers](../../numbers/spawning.md#instantiate)). Adding components at setup or occasionally is fine; spawn per frame from a pool or a prefab that already has the components configured.
+- **Set parent and pose when instantiating**: `Instantiate(prefab, parent)` or `Instantiate(prefab, position, rotation, parent)`, not `Instantiate` followed by `SetParent` and position writes (each write is another transform change). It saves a part of the cost of each object, so it matters at hundreds of spawns per frame; one probe version showed the opposite, so treat the gain as likely, not certain. Pooling, which removes the instantiation, is the larger lever.
+- **No `AddComponent` in per-frame spawning**: Unity checks for duplicate and required components on every call; `new GameObject` plus three `AddComponent` calls cost more than `Instantiate` of a template with the same components. Adding components at setup or occasionally is fine; spawn per frame from a pool or a prefab that already has the components configured.
 - **Heavy `Awake`, `OnEnable` or `Start` on the prefab** runs for every new object: [keep start-up light](lifecycle.md#start-up-keep-awake-onenable-and-start-light).
 
 ## Popups and other UI

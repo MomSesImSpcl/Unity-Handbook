@@ -1,6 +1,6 @@
 # Weighted random picks: loot tables, spawn tables, card draws, chances
 
-For code that picks one of several entries by weight. Where the result has value for other players (loot, card draws, paid packs) the server rolls, with another generator: [random results](rewards-time.md#random-results). Figures from Windows x64 players on one desktop CPU; changing weights measured in Unity 6.6, fixed weights in 6000.7.1f1 ([numbers](../../numbers/lookups.md#weighted-random-picks)).
+For code that picks one of several entries by weight. Where the result has value for other players (loot, card draws, paid packs) the server rolls, with another generator: [random results](rewards-time.md#random-results). Figures from 6000.7.1f1 Windows x64 players on one desktop CPU ([numbers](../../numbers/lookups.md#weighted-random-picks)).
 
 ## Fixed weights
 
@@ -16,12 +16,12 @@ The table does not change after it is built:
 
 One update plus one pick per operation, `int` weights:
 
-- **Up to about 64 items** scan a flat weight array (in a Burst AVX2 job up to about 32).
-- **Above that** use a 1-based Fenwick tree of n + 1 entries with a branch-free descent in the backend's form:
+- **For a few items** scan a flat weight array.
+- **For many items** use a 1-based Fenwick tree of n + 1 entries with a branch-free descent in the backend's form:
   - in Burst the shift mask `m = ~((r - v) >> 31)` (a ternary stays a branch there); it needs `r` and the node values non-negative and below 2^31;
   - on Mono and IL2CPP `m = v <= r ? -1 : 0` (compiled to `cmov`).
-- With that descent the tree beat the scan from 64 items on Mono and IL2CPP (MSVC) and from 32 in a Burst AVX2 job; with an `if` descent the crossover lay between 64 and 128 on all three, so scan up to about 128 there.
-- A prefix-sum array rebuilt per update lost to the tree at every size.
+- With that descent the tree beats the scan from fewer items in a Burst AVX2 job than on Mono and IL2CPP (MSVC); with an `if` descent it needs more items on all three.
+- A prefix-sum array rebuilt per update loses to the tree at every size.
 - Not measured: X64_SSE2 and X64_SSE4 Burst targets, clang-built IL2CPP, ARM64, skewed picks.
 
 ## Draws without replacement

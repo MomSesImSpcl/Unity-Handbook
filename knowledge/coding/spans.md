@@ -20,9 +20,9 @@ string s = string.Create(len, state, (span, st) => { /* fill span directly */ })
 // Pass data through state so the lambda captures nothing (C# 9 static lambdas enforce it).
 ```
 
-- **Input in UTF-8 bytes**: `Utf8Parser.TryParse` on the bytes was 1.9x (Mono) and 1.3x (IL2CPP) faster than `int.TryParse` on characters ([numbers](../../numbers/bytes-files.md#text-through-spans)).
-- **`TryFormat` instead of `ToString()`** for an `int`: at least 3.7x faster on Mono and IL2CPP, and 0 B. For `float`, `"G9"` with `InvariantCulture` was measured on Mono x64 only (0 B). `float` and `double` text loses precision by default: [float and double text](float-text.md).
-- **`string.Create`** is fast for text with numbers: a log line with 4 `int`s took less time than with a cached `StringBuilder` (2.5x faster on IL2CPP, 1.3x on CoreCLR). For joining strings it was not faster than `string.Join` or a cached `StringBuilder` on Mono x64.
+- **Input in UTF-8 bytes**: `Utf8Parser.TryParse` on the bytes was faster than `int.TryParse` on characters, on Mono and IL2CPP.
+- **`TryFormat` instead of `ToString()`** for an `int`: faster on Mono and IL2CPP, and 0 B. For `float`, `"G9"` with `InvariantCulture` was measured on Mono x64 only (0 B). `float` and `double` text loses precision by default: [float and double text](float-text.md).
+- **`string.Create`** is fast for text with numbers: a log line with 4 `int`s took less time than with a cached `StringBuilder` (2.5x faster on IL2CPP, 1.3x on CoreCLR, 6000.7.1f1). For joining strings it was not faster than `string.Join` or a cached `StringBuilder` on Mono x64.
 
 ## What a span cannot do
 
@@ -38,4 +38,4 @@ ref var v = ref CollectionsMarshal.GetValueRefOrNullRef(dict, key);   // update 
 
 ## Cost per backend
 
-In a linked IL2CPP build span indexing took the same time as array indexing. On Mono a loop that indexes a span is about 1.5x slower than an array loop, and slicing removes no check (Unity 6.6, x64). Which loop to write over a span: [arrays, lists and spans](loops.md#arrays-lists-and-spans).
+On IL2CPP an `int` sum over a span was 1.4x faster than over an array, on CoreCLR both cost the same ([numbers](../../numbers/coreclr-il2cpp.md#iteration)). On Mono a loop that indexes a span is slower than an array loop, and slicing removes no check. Which loop to write over a span: [arrays, lists and spans](loops.md#arrays-lists-and-spans).

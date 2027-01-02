@@ -35,11 +35,11 @@ For strings that never reach TextMeshPro: file and network text, keys, `label.te
 
 ## Compare and search strings
 
-- **Pass `StringComparison.Ordinal` where an API defaults to culture**: `==` and `string.Equals` are already ordinal; `Compare`, `CompareTo`, `StartsWith(string)`, `EndsWith(string)`, `IndexOf(string)` and sorts without a comparer use the current culture, which runs Mono's managed `SimpleCollator` in Mono and IL2CPP players alike. For a sort pass a cached `Comparison<string>` that calls `string.CompareOrdinal` ([sorting](lookups.md#sorting)), and use `string.CompareOrdinal(a, b)` instead of `CompareTo`. Culture costs 3.4-76x ordinal on Mono and 5-270x on IL2CPP ([numbers](../../numbers/text.md#culture-against-ordinal)).
-- **Exception: lists shown to the player in alphabetical order** (item names, player names): sort them in culture order, with a cached `Comparison<string>` that calls `string.Compare(a, b, StringComparison.CurrentCulture)`. Sort once when the list changes, never per frame: 1,000 words took about 5 ms on Mono and IL2CPP. Everything else stays ordinal.
-- **Hot equality on Mono only**: `a.Length == b.Length && string.CompareOrdinal(a, b) == 0`, at least 4x faster than `==` for equal-length strings of 9 to 100 chars. On IL2CPP `==` is already fast and that form is slower up to 23 chars.
+- **Pass `StringComparison.Ordinal` where an API defaults to culture**: `==` and `string.Equals` are already ordinal; `Compare`, `CompareTo`, `StartsWith(string)`, `EndsWith(string)`, `IndexOf(string)` and sorts without a comparer use the current culture, which runs Mono's managed `SimpleCollator` in Mono and IL2CPP players alike. For a sort pass a cached `Comparison<string>` that calls `string.CompareOrdinal` ([sorting](lookups.md#sorting)), and use `string.CompareOrdinal(a, b)` instead of `CompareTo`. Culture comparison is slower than ordinal on Mono and IL2CPP for every one of these calls.
+- **Exception: lists shown to the player in alphabetical order** (item names, player names): sort them in culture order, with a cached `Comparison<string>` that calls `string.Compare(a, b, StringComparison.CurrentCulture)`. Sort once when the list changes, never per frame. Everything else stays ordinal.
+- **Hot equality on Mono only**: `a.Length == b.Length && string.CompareOrdinal(a, b) == 0`, faster than `==` for equal-length strings. On IL2CPP and CoreCLR `==` is already fast and that form was slower at every length tested, 9 to 65 chars ([numbers](../../numbers/coreclr-il2cpp.md#garbage-sources-and-temporary-memory)).
 - **Ignoring case**: `OrdinalIgnoreCase` beats lowercasing then comparing, and allocates nothing: give the dictionary the `StringComparer.OrdinalIgnoreCase` comparer instead of calling `ToLowerInvariant()` on each key. A hand ASCII-folding comparer is faster still.
-- **Many different substrings in one text** (word filters, chat): not one `IndexOf` per word from about 16 words; on IL2CPP an automaton is faster from 4: [search for many substrings](text-parsing.md#search-for-many-substrings).
+- **Many different substrings in one text** (word filters, chat): not one `IndexOf` per word; an automaton pays from fewer words on IL2CPP than on Mono: [search for many substrings](text-parsing.md#search-for-many-substrings).
 
 ## Strings as keys
 
@@ -49,8 +49,8 @@ For strings that never reach TextMeshPro: file and network text, keys, `label.te
 
 ## Float and double as text
 
-- **Text that must parse back to the same value** (save files, JSON, network text) uses `"G9"` (or `"R"`) for `float` and `"G17"` for `double`, always with `CultureInfo.InvariantCulture`; the default `ToString()` loses precision, and `double` `"R"` fails to parse back for up to about 90 values per million.
-- **Never format floats per frame**: every .NET float and double format calls the C runtime, 0.4-1.2 µs per call on the Mono x64 player runtime, and `TryFormat` saves only the allocation. Set such a label only on change; TextMeshPro's `SetText(format, …)` has its own formatting and makes no string.
+- **Text that must parse back to the same value** (save files, JSON, network text) uses `"G9"` (or `"R"`) for `float` and `"G17"` for `double`, always with `CultureInfo.InvariantCulture`; the default `ToString()` loses precision, and `double` `"R"` fails to parse back for some values.
+- **Never format floats per frame**: every .NET float and double format calls the C runtime on Mono and IL2CPP (a `double` took 0.5-5.2 µs on IL2CPP), and `TryFormat` saves only the allocation. Set such a label only on change; TextMeshPro's `SetText(format, …)` has its own formatting and makes no string.
 - **Parsing is not exact in Mono and IL2CPP players**: `float.Parse`, `double.Parse` and `Utf8Parser` are not correctly rounded, `double.Parse` throws on overflow. Where exact values matter, or you compare float text with other tools: [float and double text](float-text.md).
 
 ## Enums as text
@@ -65,7 +65,7 @@ Keep `Enum.ToString`, `Enum.IsDefined` and `Enum.TryParse` out of per-frame code
 
 ## Logs
 
-- Hot-path logs must be stripped at compile time in Release (`[Conditional("DEBUG")]`); otherwise string interpolation allocates in Release anyway. Unity 6.6 Development players compile scripts with `DEBUG` (the Manual says otherwise), so `[Conditional("DEBUG")]` strips only in non-development players and profiling a Development build still shows the log allocations. `if (log) Log($"{x}")` interpolates only when `log` is true; the trap is an interpolated argument to a `Log` that checks its level inside, because the interpolation runs before that check.
+- Hot-path logs must be stripped at compile time in Release (`[Conditional("DEBUG")]`); otherwise string interpolation allocates in Release anyway. Development players compile scripts with `DEBUG` (the Manual says otherwise), so `[Conditional("DEBUG")]` strips only in non-development players and profiling a Development build still shows the log allocations. `if (log) Log($"{x}")` interpolates only when `log` is true; the trap is an interpolated argument to a `Log` that checks its level inside, because the interpolation runs before that check.
 - How to write the log method, and what its symbol must be: [log calls](garbage.md#log-calls). Stack traces in release builds: [logging](logging.md).
 
 ## Open only if

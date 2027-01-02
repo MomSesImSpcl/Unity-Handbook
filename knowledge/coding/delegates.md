@@ -10,7 +10,7 @@ button.onClick.AddListener(() => Attack(target));   // new every time
 // ✗ A lambda that touches only `this` allocates a delegate on every evaluation
 // ✗ A method group converted to a delegate (`Func<int, int> f = Square;`, passing `Foo` as a callback) allocates
 // a new delegate on every conversion: caching static method groups is C# 11, Unity compiles C# 9
-// ✗ list.Sort() and Sort(IComparer<T>) (Array.Sort too) wrap the comparer in a new delegate on every call (126-146 B)
+// ✗ list.Sort() and Sort(IComparer<T>) (Array.Sort too) wrap the comparer in a new delegate on every call (123 B on IL2CPP, nothing on CoreCLR)
 
 // ✓ Fixes
 list.Sort((a, b) => a.cost.CompareTo(b.cost));      // no capture → cached in a static field after the first call (in generic methods, once per instantiation); Sort(Comparison<T>) uses it as is, 0 B per call
@@ -21,5 +21,5 @@ static readonly Comparison<Item> s_ByCost = (a, b) => a.cost.CompareTo(b.cost); 
 
 - **A comparison that needs data**: a reusable class implementing `IComparer<T>`, with the data in fields. `Sort(IComparer<T>)` still allocates per call (above); a `Comparison<T>` to its `Compare` method, cached in a field, does not.
 - **A callback with arguments**: a `static` lambda plus explicit state parameters instead of a capture (pattern C in [events](timers-events.md#patterns-without-allocations)).
-- **Hot delegates**: on IL2CPP cache a lambda rather than a static method group; on Mono the shape does not matter ([numbers](../../numbers/events.md#shape-of-a-cached-delegate)).
+- **Hot delegates**: on IL2CPP cache a lambda rather than a static method group; on Mono the shape does not matter.
 - **Hot callback tables**: a [function pointer](function-pointers.md) has no object and no closure.

@@ -1,12 +1,10 @@
 # Numbers: third-party libraries
 
-Measurements behind the rules, for doubts about a rule. You do not need them to apply it. Setup unless stated: Windows x64 players. Rules: [libraries](../knowledge/coding/libraries.md).
+Measurements behind the rules, for doubts about a rule. You do not need them to apply it. Setup unless stated: Unity 6000.7.1f1, Windows x64 players. Rules: [libraries](../knowledge/coding/libraries.md).
 
 ## UniTask
 
-6000.6.11f1 where a sentence names no version.
-
-- **UniTask**: 0 B for awaited calls in steady state, except on IL2CPP with the shipped workaround for calls completing within one frame (a new runner each, 471-1,332 B per call in Development players). A dropped `async UniTask` costs 240 B per call on Mono, 376 B on IL2CPP; pools keep a burst's peak until capped (`TaskPool.SetMaxPoolSize`). A thrown cancellation: 288-368 B and 6-15 µs; the 33 PlayerLoop systems: 10-26 µs per idle frame.
+- **UniTask**: 0 B for awaited calls in steady state, except on IL2CPP with the shipped workaround for calls completing within one frame (a new runner each). A dropped `async UniTask` and a thrown cancellation allocate; pools keep a burst's peak until capped (`TaskPool.SetMaxPoolSize`).
 - Against `Awaitable` (6000.7.1f1 Mono, IL2CPP Master and CoreCLR players): the systems cost 6.3-10.6 µs per idle frame where `Awaitable` costs nothing, also with 1,000 long waits pending; a dropped result 160-406 B against 96-111 B; a same-frame resume on IL2CPP 421 B against 0. By backend: 10.6 µs on Mono, 9.9 on IL2CPP, 6.3 on CoreCLR; dropped results, in the same order, 238 against 111 B, 406 against 111 B and 160 against 96 B.
 
 ## Text into TextMeshPro
@@ -39,21 +37,16 @@ Measurements behind the rules, for doubts about a rule. You do not need them to 
 Timings: 6000.7.1f1 Windows x64 players (Mono Release, IL2CPP Master), Managed Stripping Medium, i7-5930K (that machine only).
 
 - **Resolve cost**, ns, Mono / IL2CPP: singleton 86 / 126 (0 B), transient without dependencies 82 / 113, chain of 6 transients 694 / 845, against 338 / 277 for plain `new`. Injecting a 4-GameObject prefab adds about 4 µs to `Instantiate`. Building 25 contracts (per scope): 47.0 / 34.8 µs.
-- The first `LifetimeScope` adds 10 PlayerLoop systems for the app's lifetime; its tick loop costs 10-18 ns per `ITickable` against 2.3-2.7 ns for a plain interface array (6000.6.11f1): a system with many tickables owns one `ITickable` that loops its own array.
 - **CoreCLR player** (stripping Disabled): resolves are 5-7x faster than on IL2CPP (singleton 24 ns, transient 22 ns, chain of 6 121 ns; building 25 contracts 8.1 µs), but `Object.Instantiate` of the 4-GameObject prefab is slower (17.3 µs against 9.7 on IL2CPP and 12.8 on Mono; injecting adds about 5 µs). The first round cost about 9x the warmed value.
 - **Not evidence**: VContainer's README benchmark chart (2020).
 
 ## MasterMemory
 
-Unity 6.6 where a sentence names no version.
-
-- `FindById` cost 88.9 ns on Mono and 44.8 ns on IL2CPP (the same on 6000.7.1f1, 116 ns at 100,000 rows), 0 B per query. Against SQLite with a prepared statement it is 10-21x faster inside one transaction and about 640-1,550x outside one (6000.7.1f1); the README's "1900x faster than SQLite" is a .NET measurement.
+- `FindById`, IL2CPP / CoreCLR: 46.6 / 44 ns at 10,000 rows and 116 / 116 ns at 100,000, against 20.8 / 9.9 and 42.8 / 25.9 ns for a `Dictionary<int, class>`; 0 B per query. Against SQLite with a prepared statement it is 10-21x faster inside one transaction and about 640-1,550x outside one; the README's "1900x faster than SQLite" is a .NET measurement.
 
 ## ObservableCollections
 
-Unity 6.6 where a sentence names no version.
-
-- **ObservableCollections**: every member, reads and enumeration included, takes a lock and runs handlers inside it, and `foreach` allocates an 82 B iterator that holds the lock for the whole loop (enumeration about 3.6-4.2x a `List<int>` on Mono and IL2CPP).
+- **ObservableCollections**: every member, reads and enumeration included, takes a lock and runs handlers inside it, and `foreach` allocates an iterator that holds the lock for the whole loop (enumeration slower than a `List<int>`).
 - ObservableCollections.R3 3.3.4, 6000.7.1f1 release players, CoreCLR stripping Disabled, i7-5930K: Each subscribe on Mono and IL2CPP and each `Dispose` on every backend also copies the collection's whole handler list (4.9-6.5 KB per call at 1,000 subscribers; a CoreCLR subscribe costs 305 B): keep subscribers per collection few. Each change then reaches R3 as a struct event without allocating (0 B per `Add` with 1 or 10 subscribers on every backend), synchronously and inside the collection's lock, so every operator and subscriber runs under it. Views: `AttachFilter` re-tests every item (7-28 ns per item) and enumeration tests the filter per item, so attach once; an unfiltered view enumerates 1.2-3.2x slower than the list. Skip the `ToNotifyCollectionChanged` bridge unless a binding framework needs it: it costs 0.8 µs and 224 B per `Add` on Mono and IL2CPP (0.29 µs, 144 B on CoreCLR), and through the `SynchronizationContext` dispatcher a worker-thread change arrives one frame later.
 
 ## Whole-file reads

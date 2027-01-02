@@ -8,11 +8,11 @@ Visibility for many objects, no library needed: `OnBecameVisible`/`OnBecameInvis
 
 ## Many points or vectors through one Transform
 
-Batch engine calls: for many points or vectors use the 6.6 `Transform` span methods (`TransformPoints`, `InverseTransformPoints`, `TransformDirections`, `InverseTransformDirections`, `TransformVectors`, `InverseTransformVectors`; input and output spans, or one span converted in place). In Windows x64 Mono and IL2CPP Master players (Release not timed) `TransformPoints` was at least 3.9x faster than per-point `TransformPoint` at 10 points, at least 8.6x from 100 points on, and never slower than a loop over a cached `localToWorldMatrix` (1.1-6.5x faster): no size threshold, no allocation ([numbers](../../numbers/update-loops.md#transform-span-methods)).
+Batch engine calls: for many points or vectors use the 6.6 `Transform` span methods (`TransformPoints`, `InverseTransformPoints`, `TransformDirections`, `InverseTransformDirections`, `TransformVectors`, `InverseTransformVectors`; input and output spans, or one span converted in place). `TransformPoints` was faster than per-point `TransformPoint` and than a loop over a cached `localToWorldMatrix`, more so with many points: no size threshold, no allocation.
 
 ## Activating many GameObjects
 
-`GameObject.SetGameObjectsActive` (`ReadOnlySpan<EntityId>` or `NativeArray<EntityId>`) is not a speed-up: 2-6% faster than a `SetActive` loop on Mono and not faster on IL2CPP Master at 10 to 10,000 objects, because the per-object native activation dominates ([numbers](../../numbers/update-loops.md#setgameobjectsactive)).
+`GameObject.SetGameObjectsActive` (`ReadOnlySpan<EntityId>` or `NativeArray<EntityId>`) is not a speed-up: hardly faster than a `SetActive` loop on Mono and not faster on IL2CPP, because the per-object native activation dominates.
 
 ## Player loop systems
 

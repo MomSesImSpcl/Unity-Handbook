@@ -4,11 +4,11 @@ For choosing component kinds and for access to many entities (Entities 6.7). Rea
 
 ## State that turns on and off: enableable component, tag or value field
 
-**Enableable components** (`IEnableableComponent`): a toggle flips a bit, not a structural change; the Entities docs recommend them over add/remove for state that flips often or unpredictably. Which form is cheapest depends on the entity count and on how many entities flip per frame (half of them on; per frame one step that sets the state and one Burst job over the entities that are on; [numbers](../../numbers/ecs.md#enableable-components)):
+**Enableable components** (`IEnableableComponent`): a toggle flips a bit, not a structural change; the Entities docs recommend them over add/remove for state that flips often or unpredictably. Which form is cheapest depends on the entity count and on how many entities flip per frame (half of them on; per frame one step that sets the state and one Burst job over the entities that are on):
 
-- **100,000 entities, 10-50% flip per frame**: a value field read by one job was cheapest, then `EnabledRefRW` over every entity; a tag was slowest.
-- **100,000 entities, about 1% flip**: setting the bits with `ComponentLookup.SetComponentEnabled` on only the flipped entities was cheapest; a tag was competitive only for flips contiguous in chunk order.
-- **10,000 entities**: every mode stayed under 0.1 ms per frame, except tags at 10-50% flips (up to 0.45 ms) and `ComponentLookup` at 50% flips (0.15 ms).
+- **Very many entities, a large part flips per frame**: a value field read by one job was cheapest, then `EnabledRefRW` over every entity; a tag was slowest.
+- **Very many entities, only a few flip**: setting the bits with `ComponentLookup.SetComponentEnabled` on only the flipped entities was cheapest; a tag was competitive only for flips contiguous in chunk order.
+- **Fewer entities**: the choice matters less, but tags cost most where a large part flips.
 - Chunks where the component is enabled, or disabled, for every entity take fast paths; mixed chunks pay a per-entity bit walk. A disabled component still costs its full size in every entity. Each tag that can be present or absent independently doubles the archetypes an entity can occupy.
 
 ## Shared components
@@ -25,7 +25,7 @@ For choosing component kinds and for access to many entities (Entities 6.7). Rea
 
 ## Random access: `ComponentLookup`
 
-**`ComponentLookup` random access** is a chain of dependent loads, so cache misses serialize; its cost grows with lookups per frame and with how scattered the targets are. In a 1,000,000-entity world, hundreds of Burst reads of scattered targets per frame cost microseconds, 10,000 cost 0.4-0.9 ms and 100,000 cost 5.7-7.2 ms on one thread. Targets in chunk order made lookups 5-11x cheaper, so sort many targets by chunk. From managed code a lookup cost 14-19 ns on IL2CPP and 45-52 ns on Mono in chunk order, and 45-300 ns scattered ([numbers](../../numbers/ecs.md#componentlookup)).
+**`ComponentLookup` random access** is a chain of dependent loads, so cache misses serialize; its cost grows with lookups per frame and with how scattered the targets are. Targets in chunk order made lookups cheaper, so sort many targets by chunk.
 
 ## Cull chunks before entities
 

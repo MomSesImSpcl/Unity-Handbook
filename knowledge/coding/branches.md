@@ -10,14 +10,14 @@ Making branches predictable is more often useful than eliminating them: pre-sort
 
 - Worth doing only for hot branches that are random and unpredictable.
 - **The compiler often does it**: Burst, clang and MSVC (IL2CPP) already turn a ternary into a conditional move or `andps`, though Burst's x86 backend turns most branchless lower-bound shapes back into a branch; CoreCLR's JIT (RyuJIT) can emit `cmov`, but kept the branch in every loop tested below. Unity's Mono x64 if-converts only a diamond whose arms are single integer instructions (`float` selects and multi-instruction arms stay branches; ARM64 Mono never emits a conditional select).
-- **Bit-mask forms** of abs, min, max and sign therefore pay on CoreCLR and Mono with unpredictable data, not on IL2CPP. On CoreCLR the masks for abs, min and a `float` sort key ran 4-6x faster than the ternary with random input, and `Mathf.Min` was as slow as the ternary; on IL2CPP `min` was slower as a mask and the other two gained at most 1.3x ([numbers](../../numbers/coreclr-il2cpp.md#branches)). On Mono x64 the sort-key mask ran about 4x faster than the ternary ([numbers](../../numbers/loops.md#branches)):
+- **Bit-mask forms** of abs, min, max and sign therefore pay on CoreCLR and Mono with unpredictable data, not on IL2CPP. On CoreCLR the masks for abs, min and a `float` sort key ran 4-6x faster than the ternary with random input, and `Mathf.Min` was as slow as the ternary; on IL2CPP `min` was slower as a mask and the other two gained at most 1.3x ([numbers](../../numbers/coreclr-il2cpp.md#branches)). On Mono x64 the sort-key mask was faster than the ternary too ([why](../../numbers/loops.md#branches)):
 
   ```csharp
   uint mask = (uint)((x - threshold) >> 31);     // manual bit tricks: only when you've proven cmov wasn't emitted
   uint r = (a & mask) | (b & ~mask);             // all ones when x < threshold: a, else b; wrong if x - threshold overflows int
   ```
 
-- **A conditional move is not always faster**: with predictable text the unsigned range check `(uint)(x - 'a') <= 25u` ran 19% slower than the two-branch form in IL2CPP Master on Windows, because MSVC put it as a `cmov` into the loop-carried counter chain; with random characters it was the other way round there, 2.8x faster. On CoreCLR both forms cost the same with either input, on Mono the unsigned form was faster with text ([numbers](../../numbers/loops.md#branches)). Read the generated code to see which form you got before you replace a branch; if you time it, use the shipping backend.
+- **A conditional move is not always faster**: with predictable text the unsigned range check `(uint)(x - 'a') <= 25u` ran 1.2x slower than the two-branch form in IL2CPP Master on Windows, because MSVC put it as a `cmov` into the loop-carried counter chain; with random characters it was the other way round there, 2.9x faster. On CoreCLR both forms cost the same with either input, on Mono the unsigned form was faster with text. Read the generated code to see which form you got before you replace a branch; if you time it, use the shipping backend.
 - **Burst 2.0.0 (Unity 6.6) compiler error**: Burst stops with an internal compiler error when a negated comparison feeds a larger expression, e.g. `y ^ ((x ^ y) & -(x < y ? 1 : 0))`. Write `(x < y ? -1 : 0)`, or negate a local holding the 0/1 value. A Windows x64 player build fails; the Editor logs it and runs the job as managed code.
 
 ## Min, max and clamp
@@ -28,11 +28,11 @@ Choose by NaN and signed-zero rules, then by target.
 - **Signed zero**: no form is commutative on -0/+0, and `math.min`/`max`/`clamp`/`saturate` give different zero signs in managed code, Burst x86 and Burst ARM64 (canonicalize before hashing).
 - **Single calls in Burst 2.0.0** (instruction counts, not timed): `Math.Min(float)` and `MathF.Min` slowest; ternary and `Mathf.Min` one `minss` on x86, two instructions on ARM64; `math.min` one `fminnm` on ARM64, four to six on x86.
 - **Reductions in Burst loops**: `math.min`/`max` float reductions vectorize in the default float mode (a ternary does not; `FloatMode.Fast` stayed scalar).
-- **Index of the smallest `float` in Burst** (argmin): the `float4`/`int4` value-plus-index form with `math.select` vectorizes (4-5 times the scalar speed).
+- **Index of the smallest `float` in Burst** (argmin): the `float4`/`int4` value-plus-index form with `math.select` vectorizes and is faster than the scalar loop.
 
 ## Arm order and Burst hints
 
-- **Arm order**: order arms for readability. Managed code has no layout hint, and arm order moved time by at most about one cycle per predictable decision, with no sign that holds across Mono, IL2CPP Master and Release (CoreCLR not measured; [numbers](../../numbers/loops.md#branches)).
+- **Arm order**: order arms for readability. Managed code has no layout hint, and arm order hardly moved the time, with no sign that holds across Mono, IL2CPP Master and Release (CoreCLR not measured; [what the compilers do](../../numbers/loops.md#branches)).
 - **`Hint.Likely`/`Hint.Unlikely`** (`Unity.Burst.CompilerServices`) only change block layout (the cold path leaves the loop's fall-through).
 - **`Hint.Assume`** feeds a fact to the optimizer: it removes sign fix-ups, null checks, loop guards and remainder loops; nothing checks it, and a false assumption is undefined behaviour.
 - Throw paths, logging and other rare code: [throw helpers and cold code](method-calls.md#throw-helpers-and-cold-code).

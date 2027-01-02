@@ -49,6 +49,6 @@ Command, adapter, decorator, template method, facade, composition over inheritan
 
 ## Default interface members
 
-- C# 8 default interface members (they compile and run on Unity 6.6 Mono and IL2CPP; through a class the call is ordinary interface dispatch, [numbers](../../numbers/structure.md#default-interface-members)) can share a little behaviour without a base class, but hold no instance fields.
+- C# 8 default interface members (they compile and run on Mono and IL2CPP; through a class the call is ordinary interface dispatch) can share a little behaviour without a base class, but hold no instance fields.
 - **On a struct** a default member the struct does not implement runs on a boxed copy of `this`, so changes it makes are lost; called through a constrained generic it boxes the struct on every call (32 B; always on Mono; on IL2CPP Master only when the default body uses `this`), so in hot struct code implement the member in the struct.
 - Adding an abstract member to an interface breaks classes compiled against the older version (a precompiled plugin) differently per backend: Mono throws `TypeLoadException` when the class is created; IL2CPP creates it, runs its other members (default ones included) and throws `EntryPointNotFoundException` only when the missing member is called.

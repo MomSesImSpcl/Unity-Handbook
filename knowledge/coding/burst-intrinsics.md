@@ -15,18 +15,18 @@ For SIMD instructions written by hand in Burst code (`Sse2`, `Avx2`, `Neon`, `v1
 
 ## Gathers
 
-- Explicit AVX2 gathers do not pay: `Avx2.mm256_i32gather_ps` was slower than scalar indexed loads (`o[i] = t[idx[i]]`) with a small table and equal from 256 KB up, on the one Intel CPU measured ([numbers](../../numbers/burst.md#gathers)).
+- Explicit AVX2 gathers do not pay: `Avx2.mm256_i32gather_ps` was slower than scalar indexed loads (`o[i] = t[idx[i]]`) with a small table and no faster with a large one, on the one Intel CPU measured.
 
 ## Dot products, minimum and maximum across lanes
 
-- Combine the lanes of a vector once, after the loop, or better not at all: an SoA dot has no horizontal step and was about 3x faster than `math.dot` ([numbers](../../numbers/burst.md#horizontal-steps)).
-- **Dot**: `math.dot(float4, float4)` is a multiply plus a shuffle tree on X64_SSE2, X64_SSE4 and AVX2, never `dpps`; `Sse4_1.dp_ps` was 2.5x slower than `math.dot`.
-- **Minimum of a `float4`**: `math.cmin`/`math.cmax` on a `float4` is a chain of three dependent steps: where inputs are NaN-free or the operand chosen for NaN and -0 may change, the tree `math.min(v.xy, v.zw)`, then `math.min(t.x, t.y)`, was 1.2x faster.
+- Combine the lanes of a vector once, after the loop, or better not at all: an SoA dot has no horizontal step and was faster than `math.dot`.
+- **Dot**: `math.dot(float4, float4)` is a multiply plus a shuffle tree on X64_SSE2, X64_SSE4 and AVX2, never `dpps`; `Sse4_1.dp_ps` was slower than `math.dot`.
+- **Minimum of a `float4`**: `math.cmin`/`math.cmax` on a `float4` is a chain of three dependent steps: where inputs are NaN-free or the operand chosen for NaN and -0 may change, the tree `math.min(v.xy, v.zw)`, then `math.min(t.x, t.y)`, was faster.
 - **Minimum of `ushort` data**: keep the plain `math.min` loop (Burst vectorizes it with several accumulators), a hand `Sse4_1.min_epu16` loop with one accumulator was slower; use `Sse4_1.minpos_epu16` (one `phminposuw`) only for the final value and position.
 
 ## Byte masks
 
-- A C# loop that sets bit i from byte i (`m |= (ulong)(p[i] == c ? 1u : 0u) << i`) vectorizes into long widening and shift code, never `pmovmskb`, and ran at least 3.5x slower than `Sse2.cmpeq_epi8` plus `movemask_epi8` or `Avx2.mm256_cmpeq_epi8` plus `mm256_movemask_epi8` ([numbers](../../numbers/burst.md#byte-masks)). Write byte masks with these intrinsics inside an `IsXXXSupported` ladder tested outside the block loop, one loop per tier, the C# loop as its last, plain branch ([`burst_abort`](#the-ladder-of-isxxxsupported-tests)).
+- A C# loop that sets bit i from byte i (`m |= (ulong)(p[i] == c ? 1u : 0u) << i`) vectorizes into long widening and shift code, never `pmovmskb`, and ran slower than `Sse2.cmpeq_epi8` plus `movemask_epi8` or `Avx2.mm256_cmpeq_epi8` plus `mm256_movemask_epi8`. Write byte masks with these intrinsics inside an `IsXXXSupported` ladder tested outside the block loop, one loop per tier, the C# loop as its last, plain branch ([`burst_abort`](#the-ladder-of-isxxxsupported-tests)).
 
 ## `math.any` guards
 

@@ -14,11 +14,11 @@ static int Add(int a, int b) => a + b;
 ```
 
 - **Take the pointer once** (default on every backend): take `&M` once, after the target has run, into a `static readonly` field or startup table (costs nothing).
-- **Mono**: each `&M` evaluation is a runtime helper call ([numbers](../../numbers/events.md#function-pointers)); a pointer taken before the target's first call keeps a jump trampoline and differs from a later one: never compare pointers for identity there.
+- **Mono**: each `&M` evaluation is a runtime helper call; a pointer taken before the target's first call keeps a jump trampoline and differs from a later one: never compare pointers for identity there.
 - **CoreCLR**: taking `&M` per call costs little (2.3 against 2.0 ns; [numbers](../../numbers/coreclr-il2cpp.md#calls-and-math)), and pointers taken before and after the first call were equal in the one method tested.
 - **IL2CPP**: taking `&M` is free and pointers taken before and after the first call are equal (Windows x64 Master player).
 - **Unmanaged calling conventions**: managed and explicit Cdecl/Stdcall/Thiscall/Fastcall compile; extensible ones are not supported (6000.6 Manual).
-- **`[UnmanagedCallersOnly]`** needs a self-declared attribute type; verified in Windows x64 Mono, IL2CPP and CoreCLR players only (Android ARM64, iOS, Web and Mono ARM64 unverified): native code calls it through the pointer from `&M`, managed code only through a `delegate* unmanaged[Cdecl]`; never call it directly (not tried on CoreCLR): IL2CPP throws ExecutionEngineException, also through `MethodInfo.Invoke` and `Delegate.CreateDelegate`. A native loop calling it was slightly faster than over a `[MonoPInvokeCallback]` delegate pointer on both backends ([numbers](../../numbers/events.md#function-pointers)).
+- **`[UnmanagedCallersOnly]`** needs a self-declared attribute type; verified in Windows x64 Mono, IL2CPP and CoreCLR players only (Android ARM64, iOS, Web and Mono ARM64 unverified): native code calls it through the pointer from `&M`, managed code only through a `delegate* unmanaged[Cdecl]`; never call it directly (not tried on CoreCLR): IL2CPP throws ExecutionEngineException, also through `MethodInfo.Invoke` and `Delegate.CreateDelegate`. A native loop calling it was slightly faster than over a `[MonoPInvokeCallback]` delegate pointer on both backends.
 
 ## Skip zeroing a `stackalloc` buffer: `[SkipLocalsInit]`
 
@@ -34,7 +34,7 @@ static int Add(int a, int b) => a + b;
 static void Parse() { Span<byte> buf = stackalloc byte[512]; /* the stackalloc tier cap is 512 B; never read before being fully overwritten */ }
 ```
 
-A call with a 256 B buffer became 3.3x faster on IL2CPP, 2.2x on CoreCLR ([numbers](../../numbers/coreclr-il2cpp.md#garbage-sources-and-temporary-memory)) and about 7x on Mono x64 ([numbers](../../numbers/events.md#skiplocalsinit)).
+A call with a 256 B buffer became 3.3x faster on IL2CPP and 2.2x on CoreCLR ([numbers](../../numbers/coreclr-il2cpp.md#garbage-sources-and-temporary-memory)), and faster on Mono x64 too.
 
 ## Large structs without copies: `ref` returns and `in`
 

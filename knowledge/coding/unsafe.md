@@ -8,7 +8,7 @@ The last resort (layer L5 of the [optimization ladder](optimization-ladder.md)).
 - **Is the safe API slower at all?** That depends on the API and backend. In Windows x64 players:
   - span indexing matched arrays on IL2CPP, not on Mono ([spans](managed-loops.md#spans));
   - bit converters (`BitConverter.SingleToInt32Bits`) cost the same as `Unsafe.As` or a pointer cast on both;
-  - a `BinaryPrimitives` read cost 18x `Unsafe.As` on Mono, 1.2x on IL2CPP ([reading messages](bytes-files.md#read-messages-and-binary-files)).
+  - a `BinaryPrimitives` read cost 2.8x `Unsafe.As` on IL2CPP and 1.3x on CoreCLR (0.7-0.8 ns, 6000.7.1f1), and is slow on Mono ([reading messages](bytes-files.md#read-messages-and-binary-files)).
 - **A network packet or file as an array of structs** needs no `unsafe`: [`MemoryMarshal.Cast`](bytes-files.md#read-messages-and-binary-files), with its length and `bool` checks.
 
 **Discipline**: unsafe code must
@@ -44,7 +44,7 @@ struct V3x8 { public Vector3 e0, e1, e2, e3, e4, e5, e6, e7;
 // the span outlive the struct (its lifetime is not compiler-checked).
 ```
 
-What a pin per iteration costs: [numbers](../../numbers/bytes-files.md#pinning-inside-a-loop). When a pointer loop beats an array loop: [bounds checks](managed-loops.md#bounds-checks). Pointers in Burst code: [aliasing](burst-vectorize.md#aliasing).
+A pin per iteration costs time on Mono and IL2CPP. When a pointer loop beats an array loop: [bounds checks](managed-loops.md#bounds-checks). Pointers in Burst code: [aliasing](burst-vectorize.md#aliasing).
 
 ## Never write read-only data
 
