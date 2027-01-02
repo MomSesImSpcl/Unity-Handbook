@@ -1,6 +1,6 @@
 // PostToolUse hook: after a .cs file is written or edited, tell Claude to check it against the core write rules.
 // The pages in knowledge/coding carry the hot-code rules; profiling and reviews stay on request.
-// Skill triggering by description alone loads code-standards on too few C# tasks (see evals/).
+// Skill triggering by description alone loads code-standards on too few C# tasks.
 // Code that the player notices also gets the game feel page for it, once per page and session.
 // The full instructions go out once per session; later .cs edits get a one-line reminder to save context.
 // Each edit also names, once per session, the coding pages for what the new code uses that no Read call has opened yet.

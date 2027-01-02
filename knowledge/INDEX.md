@@ -19,7 +19,7 @@ Only when the task is about them:
 - [platforms](platforms/INDEX.md): mobile, Android, XR, web, console, PC; targets only
 - [shaders](shaders/INDEX.md): shader speed: HLSL, compute, GPU, Shader Graph cost
 - Create shaders: [recipes](shader-recipes/INDEX.md), [techniques](shader-techniques/INDEX.md), [setup](shader-authoring/INDEX.md)
-- [other-languages](other-languages/INDEX.md): Go, C++, Java, Lua; embedded scripting; protocols
+- [other-languages](other-languages/INDEX.md): C++, Lua; embedded scripting; protocols
 - [authoring](authoring/INDEX.md): content and editor how-to
 - Create particles: [recipes](particle-recipes/INDEX.md), [techniques](particle-techniques/INDEX.md), [setup](particle-authoring/INDEX.md)
 - [packages](packages/INDEX.md): check before new systems

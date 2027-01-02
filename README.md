@@ -47,7 +47,7 @@ and a warning when the project is on a Unity version the rules do not target.
   hard rules needed while writing code; the full wording lives in `knowledge/coding/`.
 - **Workflows on request only.** Full reviews, zero-GC plans, diagnosis and
   device acceptance live in `knowledge/workflows/` and load only when that
-  workflow is asked for. All technical rules are preserved and checked by
+  workflow is asked for. Indexes, links and manifests are checked by
   `scripts/validate-skills.cjs`.
 - **Documentation rules.** Every C# type and member gets XML docs in one
   consistent style (`<see cref>` for every reference, `<br/>`, `<i>`, `<b>`),
@@ -221,7 +221,7 @@ desktop PC (GTX 1080 Ti); phones were not measured:
 ### Optional content
 
 Sixteen categories serve only some projects or tasks: `2d`, `platforms` (open
-only for the platforms a project targets), `other-languages` (Go, C++, Java,
+only for the platforms a project targets), `other-languages` (C++,
 Lua rules, cross-language protocol contracts), `shaders` (HLSL, ShaderLab,
 compute and GPU execution), `post-processing` (cost of full-screen effects),
 `post-processing-recipes` and `post-processing-authoring` (creating looks and
@@ -230,10 +230,8 @@ screen effects), `lighting-recipes` (lighting scenes),
 `particle-authoring`, `particle-techniques` and `particle-recipes` (creating visual
 effects with particles), `authoring` and `packages`.
 Installed as-is each costs only its line in `knowledge/INDEX.md`; Claude opens
-it only when a task is about it. The `tencent-ecosystem` category (UPA, PerfDog/WeTest, Bugly/CrashSight
-field practice) was removed in this fork. To remove an optional category, delete its folder and run
-`node scripts/validate-skills.cjs`: it skips the content checks for deleted
-optional folders and lists the remaining links to them (in `knowledge/INDEX.md`,
+it only when a task is about it. To remove an optional category, delete its folder and run
+`node scripts/validate-skills.cjs`: it lists the remaining links to them (in `knowledge/INDEX.md`,
 the code-standards `SKILL.md` and two workflow files) for you to remove. Two folders need more:
 `hooks/authoring-areas.cjs` names pages of `2d`, and the validator does not run without `packages`, so keep that one.
 
@@ -419,7 +417,7 @@ claude --plugin-dir ./Unity-Handbook
 
 A host that supports skills and the corresponding plugin manifest. This package
 contains Markdown guidance, JSON metadata, small hook scripts and one MCP server
-(the helper index below), all run with `node` on `PATH`. Some preserved
+(the helper index below), all run with `node` on `PATH`. Some
 workflows require host capabilities such as independent subagents, repository
 inspection and access to profiling evidence.
 
@@ -564,8 +562,8 @@ one, so the same skill set can be loaded by Codex-compatible hosts.
 How to add or change knowledge, and what the repository is for: [AGENTS.md](AGENTS.md).
 
 Check skill metadata, the two-level index (every topic listed in its category
-index; in `coding/` on its entry page, every category in the top index), local links, content
-preservation, manifest JSON and the hook from the repository root:
+index; in `coding/` on its entry page, every category in the top index), local links,
+manifest JSON and the hook from the repository root:
 
 ```bash
 node scripts/validate-skills.cjs
@@ -598,10 +596,7 @@ cd tools/helper-index && npm ci && npm run build && npm test
 CI rebuilds it, fails if the committed `dist/` differs, and runs the tests
 against the bundle with the C# fixture project in `test/fixtures/`.
 
-Content preservation compares every line of the pre-split reference files,
-recorded as hashes in `evals/content-preservation.json`, with the current docs.
-If you change a rule's wording on purpose, the check names the file; update the
-record in the same change. The validator also runs the hooks: the search
+The validator also runs the hooks: the search
 line (sent in a Unity project, silent elsewhere) and sample asset edits.
 
 Name, version and description live in four files: `plugin.config.json`,

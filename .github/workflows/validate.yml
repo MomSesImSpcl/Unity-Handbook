@@ -1,4 +1,4 @@
-# Runs the repository checks (sizes, indexes, links, content preservation, manifests, hook) on every change.
+# Runs the repository checks (sizes, indexes, links, manifests, hook) on every change.
 name: validate
 on:
   pull_request:
