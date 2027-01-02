@@ -28,6 +28,21 @@
             "name": "com.unity.ugui",
             "expression": "2.0.0",
             "define": "MOMSESIMSPCL_UGUI"
+        },
+        {
+            "name": "com.unity.modules.audio",
+            "expression": "1.0.0",
+            "define": "MOMSESIMSPCL_AUDIO"
+        },
+        {
+            "name": "com.unity.modules.imageconversion",
+            "expression": "1.0.0",
+            "define": "MOMSESIMSPCL_IMAGECONVERSION"
+        },
+        {
+            "name": "com.unity.modules.particlesystem",
+            "expression": "1.0.0",
+            "define": "MOMSESIMSPCL_PARTICLESYSTEM"
         }
     ],
     "noEngineReferences": false

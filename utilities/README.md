@@ -1,6 +1,6 @@
 # MomSesImSpcl Utilities
 
-Extension methods, data types, components and editor helpers for Unity, as the UPM package `com.momsesimspcl.utilities`. Everything is in the `MomSesImSpcl.Utilities` namespace (editor code in `MomSesImSpcl.Utilities.Editor`).
+Extension methods, data types, components and editor helpers for Unity, as the UPM package `com.momsesimspcl.utilities`. Everything is in the `MomSesImSpcl.Utilities` namespace (editor code in `MomSesImSpcl.Utilities.Editor`, code for URP in `MomSesImSpcl.Utilities.URP` and `MomSesImSpcl.Utilities.URP.Editor`).
 
 ## Contents
 
@@ -14,6 +14,9 @@ All paths are under [`Packages/com.momsesimspcl.utilities`](Packages/com.momsesi
 | Data types: `SelectableList`, `Optional`, `SerializedTuple`, `ShuffleBag`, `WeightedShuffleBag`, `ObservableDictionary`, `PooledArray`, `InterfaceReference`, … | `Runtime/Data` |
 | Utilities: random helpers on `Unity.Mathematics.Random` (`SharedRandom`, `RandomExtensions`), `MathUtility`, `Easing`, `DebugDraw`, `PlayerLoopHelper`, `RichTextColor`; `RequestGuard` and `RateLimit` (limit what a player may ask of a server), `ModLoader` (find, check and order data mods) | `Runtime/Utilities` |
 | Components: `Letterbox`, `CameraHelper`, `FPS`, `TransformViewer`, `EditorComponent`, `InspectorComment`, … | `Runtime/Components` |
+| Sound: `SoundPlayer` with `SoundCue` assets, `Music` with `MusicPart` assets | `Runtime/Components`, `Runtime/Data` |
+| Light and shader helpers: `LightMotion`, `CachedLampShadows` (URP), `UprightSprite`, `PlantField`, `CardTilt`, `SpriteUvRect`, `UiEffectSize` | `Runtime/Components`, `Runtime/URP` |
+| Picture tools: `FeelCapture` (frames of Play mode), `EffectCapture` (particles), `PostLook`, `LightLook` and `ShaderPreview` (URP) | `Runtime/Components`, `Editor`, `Editor/URP` |
 | Attributes and editor helpers: `[EditorTooltip]` and `[EditorHeader]` (texts that never get into a build), `[AsEnum]`, `[ElementName]`, `[TupleLabels]`, drawers for `Optional`, `SelectableList` and `InterfaceReference`, build-time stripping of `EditorComponent`s | `Runtime/Attributes`, `Editor` |
 
 ## Requirements and installation
@@ -34,14 +37,16 @@ https://github.com/MomSesImSpcl/Unity-Handbook.git?path=/utilities/Packages/com.
 
 The package had a repository of its own, `MomSesImSpcl/Utilities`, up to 5.0.1. That repository is gone and its address no longer works: replace it with the one above.
 
-## Assemblies and the optional integration
+## Assemblies and optional packages
 
-Reference `MomSesImSpcl.Utilities` from your asmdef, and `MomSesImSpcl.Utilities.Editor` for the editor helpers. Code that needs an optional Unity package (uGUI/TextMeshPro, Animation, Particle System) compiles when that package is installed.
+Reference `MomSesImSpcl.Utilities` from your asmdef, and `MomSesImSpcl.Utilities.Editor` for the editor helpers. Code that needs an optional Unity package (uGUI/TextMeshPro, Animation, Audio, Image Conversion, Particle System, Screen Capture) compiles when that package is installed.
 
-One assembly compiles only when its plugin is installed:
+These assemblies compile only when their package or plugin is installed:
 
-| Assembly | Plugin |
+| Assembly | Needs |
 |---|---|
+| `MomSesImSpcl.Utilities.URP` | Universal Render Pipeline |
+| `MomSesImSpcl.Utilities.URP.Editor` | Universal Render Pipeline and the Image Conversion module |
 | `MomSesImSpcl.Utilities.Odin.Editor` | Odin Inspector (`ODIN_INSPECTOR`): `[EditorTooltip]` and `[EditorHeader]` shown like Unity's own (5.1.1 or newer). Odin sets the define itself, but it stays after Odin is removed: remove it from *Scripting Define Symbols* together with Odin, or this assembly fails to compile. |
 
 `[AsEnum]` also works on fields of any struct that converts to and from an integer, with no setup. The helpers for other plugins are gone; [MIGRATION.md](Packages/com.momsesimspcl.utilities/MIGRATION.md) lists what to use instead.
@@ -56,7 +61,7 @@ The package does not depend on the handbook plugin: it builds, runs and is exten
 
 Open the folder `utilities` in Unity (it is a Unity project with the package embedded) and run *Window → General → Test Runner*:
 
-- **EditMode:** `MomSesImSpcl.Utilities.Tests.Editor`, plus `MomSesImSpcl.Utilities.Tests.Performance` when `com.unity.test-framework.performance` is installed.
+- **EditMode:** `MomSesImSpcl.Utilities.Tests.Editor`; `MomSesImSpcl.Utilities.Tests.URP.Editor` with URP, whose picture tests need a project that renders with URP and skip themselves here; and `MomSesImSpcl.Utilities.Tests.Performance` when `com.unity.test-framework.performance` is installed.
 
 Every pull request that changes this folder also runs the EditMode tests in CI ([AGENTS.md](AGENTS.md)).
 
