@@ -1,0 +1,45 @@
+{
+    "name": "MomSesImSpcl.Utilities.Tests.URP.Editor",
+    "rootNamespace": "MomSesImSpcl.Utilities.Tests",
+    "references": [
+        "MomSesImSpcl.Utilities.URP",
+        "MomSesImSpcl.Utilities.URP.Editor",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "MOMSESIMSPCL_URP",
+        "MOMSESIMSPCL_IMAGECONVERSION"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.render-pipelines.universal",
+            "expression": "17.6.0",
+            "define": "MOMSESIMSPCL_URP"
+        },
+        {
+            "name": "com.unity.modules.imageconversion",
+            "expression": "1.0.0",
+            "define": "MOMSESIMSPCL_IMAGECONVERSION"
+        },
+        {
+            "name": "com.unity.ugui",
+            "expression": "2.0.0",
+            "define": "MOMSESIMSPCL_UGUI"
+        }
+    ],
+    "noEngineReferences": false
+}

@@ -1,3 +1,32 @@
+# New in v6.1
+
+Nothing was removed or renamed. These types were files to copy in the handbook; now they come with the package, compiled and tested.
+
+| Type | For | Needs |
+|---|---|---|
+| `SoundPlayer`, `SoundCue` | Sounds from cue assets, with a limited number of voices. | Audio module |
+| `Music`, `MusicPart` | Layered music that changes on a bar. | Audio module |
+| `LightMotion` | Flicker, pulse, flash, rotation and curves for a light. | |
+| `UprightSprite` | A 2D character as an upright card in a 3D scene. | |
+| `PlantField` | Plants in a side view that bend and swing back. | |
+| `CardTilt`, `SpriteUvRect` | Values for card and sprite shaders. | |
+| `UiEffectSize` | Size and values for the shader of a uGUI graphic. | uGUI |
+| `FeelCapture` | Consecutive frames of Play mode in one picture, in the Editor and in builds with instrumentation. | Screen Capture and Image Conversion modules |
+| `EffectCapture` (editor) | A particle prefab at several times in one picture. | Particle System and Image Conversion modules |
+| `CachedLampShadows` with its shader | Shadows of lamps that never move, drawn once. | URP |
+| `PostLook`, `LightLook`, `ShaderPreview` (editor) | Build a look, light a scene, preview a shader, each with a picture. | URP and the Image Conversion module; `ShaderPreview` also uGUI |
+
+`CachedLampShadows` is in the assembly and namespace `MomSesImSpcl.Utilities.URP`, the three editor tools for URP are in `MomSesImSpcl.Utilities.URP.Editor`. Reference the assembly from your asmdef.
+
+**If you have copies of these files:**
+
+- They keep working beside the package, because the package's types have a namespace. In a file that uses the package's version, the copy wins as long as it is there.
+- Used only from code or as a tool (`FeelCapture`, `EffectCapture`, `PostLook`, `LightLook`, `ShaderPreview`): delete the copy and add the `using` line.
+- Used in scenes, prefabs or assets (all others): these refer to your copy. Deleting it leaves *Missing Script*, so either keep the copy or add the package's component and set its fields again. `CachedLampShadows.shader` has the same shader name in both places: delete the copy of the shader together with the script, not alone.
+- `-executeMethod` needs the full name now: `MomSesImSpcl.Utilities.Editor.EffectCapture.Run`, `MomSesImSpcl.Utilities.URP.Editor.ShaderPreview.RenderFromCommandLine`.
+- Parameter names follow the package: `_Cue` instead of `cue`. Only calls with named arguments notice it, and the picture tools keep their old names.
+- `SoundPlayer.NextClip`, `Music.NextLine`, `PlantField.Step` and `PlantField.Spring` are no longer public.
+
 # Migrating from v5 to v6
 
 v6 removes parts that nothing used or that Unity and .NET have themselves, and adds `RequestGuard`, `RateLimit` and `ModLoader`. If your project compiles after the update, there is nothing to do.

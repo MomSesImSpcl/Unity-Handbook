@@ -77,3 +77,6 @@ crashlytics-build.properties
 # User-specific files
 Assets/Plugins/Sirenix
 Assets/Plugins/Sirenix.meta
+# URP creates these when the project is opened; the tests need none of them.
+/Assets/DefaultVolumeProfile.asset*
+/Assets/UniversalRenderPipelineGlobalSettings.asset*
