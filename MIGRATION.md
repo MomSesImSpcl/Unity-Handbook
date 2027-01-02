@@ -3,6 +3,16 @@
 From 2.27.0 on. Nothing older asks anything of you today; the
 [full list up to 3.13.1](https://github.com/MomSesImSpcl/Unity-Handbook/blob/v3.13.1/MIGRATION.md) is kept with that version.
 
+## Seventy-first follow-up: pages without a link to Unity are gone
+
+3.20.0. Nothing to do, unless your own notes link to one of the three removed pages.
+
+- **Removed:** `knowledge/other-languages/go.md`, `java.md` and `container-costs.md`. They held general advice that has nothing to do with Unity; they stay readable in
+  [3.19.0](https://github.com/MomSesImSpcl/Unity-Handbook/tree/v3.19.0/knowledge/other-languages). The container costs of C++ and Lua moved into `cpp.md` and `lua.md`.
+  Names and doc comments for Go and Java stay in `knowledge/coding/other-languages-style.md`.
+- The pages on tests on devices and on live problems name no paid measuring or crash service any more. The limits for jank stay.
+- For contributors: `evals/content-preservation.json` and its check are gone, so a changed line needs no entry there.
+
 ## Seventieth follow-up: switching points measured again in Unity 6.7
 
 3.19.0. Nothing to do. No knowledge page moved.

@@ -7,3 +7,4 @@
 5. **[DEFAULT] Full const correctness**: member functions are const wherever they can be; `constexpr` whatever can be computed at compile time.
 6. **[DEFAULT] Compile-time defenses**: `-Wall -Wextra -Werror -Wshadow`; `clang-tidy` in CI; use `at()` or assertions in high-risk out-of-bounds areas, and run tests in Debug with sanitizers (ASan/UBSan).
 7. In million-iteration hot loops, replace virtual functions with concrete-type dispatch or CRTP ([SOLID in practice](../coding/systems.md#hot-paths-concrete-types-instead-of-abstractions), hot-path exemption); use forward declarations in headers to reduce compile coupling, but do the real split for circular dependencies ([coupling criteria](../coding/systems.md#dependencies-who-may-reference-whom)).
+8. Containers on hot paths: `vector` with `reserve`, `array`, `string_view` and `span` are cheap; `std::map` and `list` (scattered nodes), `unordered_map` with the default hash and temporary `std::string` are expensive.

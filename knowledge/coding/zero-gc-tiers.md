@@ -10,7 +10,7 @@ Declare the tier before starting work. The following are non-negotiable acceptan
 
 | Tier | Commitment | Applies to | Acceptance definition |
 |------|------|------|---------|
-| L1 Peak controlled | Allocation is concentrated in the loading phase; runtime peak stays within the device's memory budget | The floor for every project | Peak of PerfDog PSS (Android) or of the `System Used Memory` counter (every platform, read through `ProfilerRecorder`) passes; steps in the `GC Reserved Memory` curve appear only on loading frames |
+| L1 Peak controlled | Allocation is concentrated in the loading phase; runtime peak stays within the device's memory budget | The floor for every project | Peak of PSS (Android) or of the `System Used Memory` counter (every platform, read through `ProfilerRecorder`) passes; steps in the `GC Reserved Memory` curve appear only on loading frames |
 | L2 Zero B/frame on hot paths | Combat, main loop, UI refresh, and network send/receive allocate 0 GC bytes within a frame | The target for the vast majority of games; standard | Profiler GC Alloc column stays at 0 B; CI allocation assertions all green |
 | L3 Zero B throughout | No code path allocates after the loading screen; GC can be turned off | Lockstep, competitive, VR — genres with zero tolerance for spikes | Over an N-minute soak, the delta in GC.CollectionCount is 0; memory stays flat during the GC-off window |
 

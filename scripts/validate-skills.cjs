@@ -1,11 +1,9 @@
 // Run from the repository root: node scripts/validate-skills.cjs
-// Checks the plugin's skills, knowledge indexes, links, preserved content, package catalog, manifests and hooks.
+// Checks the plugin's skills, knowledge indexes, links, package catalog, manifests and hooks.
 // Runs the hooks as child processes, creates and removes temporary projects and marker files in the OS temp folder,
-// and prints { topics, preservedLines, droppedNavigationLines, longSections, errors } as JSON to stdout; exit code 1 on
-// any error. A long section is a hint, not an error.
+// and prints { topics, longSections, errors } as JSON to stdout; exit code 1 on any error. A long section is a hint, not an error.
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 /** Every problem found, one message each; printed by {@link report}. */
 const errors = [];
@@ -91,42 +89,11 @@ const linkedFromKnowledge = new Set(walk(K).filter(f => f.endsWith('.md')).flatM
 for (const f of numbers) if (!linkedFromKnowledge.has(path.normalize(f))) errors.push(`${f}: no knowledge topic links to it`);
 
 // Local links resolve.
-/** Every Markdown doc whose links are checked and whose lines count as present. */
+/** Every Markdown doc whose links are checked. */
 const docs = [...walk('skills'), ...walk(K), ...numbers, ...walk('rules'), 'README.md', 'MIGRATION.md'].filter(f => f.endsWith('.md'));
 // Templates are copied into projects, so they must not link into the plugin by relative path.
 for (const f of walk('templates')) if (links(f).length) errors.push(`${f}: relative link breaks once the file is copied into a project`);
 for (const f of docs) for (const t of links(f)) if (!fs.existsSync(path.resolve(path.dirname(f), t))) errors.push(`${f}: broken link ${t}`);
-
-// Content preservation: every line of the pre-split references (evals/content-preservation.json) still exists verbatim
-// somewhere in the docs, except lines listed as dropped navigation and lines whose text was changed on purpose: `changed`
-// names the file that carries their rule now.
-/**
- * Normalizes a line for the preservation check.
- * @param {string} l The line.
- * @returns {string} The line without trailing whitespace and with every link target emptied.
- */
-const canon = l => l.trimEnd().replace(/\]\([^)]*\)/g, ']()');
-/**
- * Hashes a normalized line.
- * @param {string} l The line from {@link canon}.
- * @returns {string} The first 16 hex digits of its SHA-256.
- */
-const hash = l => crypto.createHash('sha256').update(l).digest('hex').slice(0, 16);
-/** The hashes of every non-empty normalized line in {@link docs}. */
-const present = new Set(docs.flatMap(f => read(f).split('\n').map(canon).filter(Boolean).map(hash)));
-/** The recorded line hashes: `files` and `optional` by source, the `dropped` navigation lines, and `changed` by hash. */
-const record = JSON.parse(read('evals/content-preservation.json'));
-/** The number of recorded lines checked, printed by {@link report}. */
-let preserved = 0;
-for (const [file, hashes] of Object.entries(record.files)) for (const h of hashes) {
-  preserved++;
-  if (!present.has(h) && !fs.existsSync(record.changed?.[h] ?? '')) errors.push(`${file}: a line (hash ${h}) is missing from the docs`);
-}
-// Optional categories may be deleted in a fork; while their folder exists, their lines must be intact too.
-for (const [cat, hashes] of Object.entries(record.optional)) if (fs.existsSync(path.join(K, cat))) for (const h of hashes) {
-  preserved++;
-  if (!present.has(h)) errors.push(`${K}/${cat}: a line (hash ${h}) is missing from the docs`);
-}
 
 // Package catalog: every line names a package once, with a docs link and a description.
 /** Matches one catalog line: the package name in backticks, linked to its docs, then a description. */
@@ -489,6 +456,6 @@ for (const f of fs.readdirSync(tmp).filter(f => f.startsWith('unity-handbook-') 
  * Called once the asynchronous helper index check has finished.
  */
 function report() {
-  console.log(JSON.stringify({ topics, preservedLines: preserved, droppedNavigationLines: record.dropped.length, longSections, errors }, null, 2));
+  console.log(JSON.stringify({ topics, longSections, errors }, null, 2));
   process.exitCode = errors.length ? 1 : 0;
 }

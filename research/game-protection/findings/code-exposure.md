@@ -140,5 +140,5 @@ Read 2026-12-25. Source IDs: see ../sources.md.
 - Burst "DoNotShip" debug folder: no offline manual page names it.
 - File layout of a Mono and a CoreCLR Player (Managed folder): no manual page found by search of the offline manual.
 - macOS and iOS "do not ship" folders and dSYM handling: only the iOS managed stack trace page was read; it does not cover symbol storage.
-- Backtrace symbol upload: web search returned nothing.
+- Symbol upload of one more crash service: web search returned nothing.
 - The successor of Cloud Diagnostics (Diagnostics in the Unity Dashboard): plan and price not read.
