@@ -55,4 +55,4 @@ Open only the pages the question needs.
 
 - [Modding](modding.md): kinds of mods, public API, foreign data
 
-Sources, findings, benchmarks: [research](../../research/game-protection/README.md).
+Sources, findings, benchmarks: [research](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/README.md).

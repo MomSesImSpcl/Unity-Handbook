@@ -62,4 +62,4 @@ These steps also make the build smaller, and none of them lowers the quality tha
 **Check:** the list compare passes, and the search for forbidden names finds nothing in the uploaded files.
 **Undo:** remove the check script. The list is a plain text file without effect on the Player.
 
-*Evidence: [findings](../../research/game-protection/findings/assets.md) S-F01, S-F02, S-F04 to S-F07, S-F09. Localization, audio banks, depots and the list of originals are reasoning.*
+*Evidence: [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/assets.md) S-F01, S-F02, S-F04 to S-F07, S-F09. Localization, audio banks, depots and the list of originals are reasoning.*

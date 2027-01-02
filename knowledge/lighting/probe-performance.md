@@ -28,4 +28,4 @@ The memory comes from the size of the pool, whatever the scene loads (calculated
 
 Check loaded cells, the memory peak, the slowest frame while streaming, light leaks and the seams between regions.
 
-Sources: ProbeReferenceVolume.cs, ProbeBrickPool.cs; [APV options](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/probevolumes/options-override-reference); [findings](../../research/lighting-shadow-performance/findings.md)
+Sources: ProbeReferenceVolume.cs, ProbeBrickPool.cs; [APV options](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/probevolumes/options-override-reference); [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/lighting-shadow-performance/findings.md)

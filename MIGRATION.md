@@ -3,6 +3,14 @@
 From 2.27.0 on. Nothing older asks anything of you today; the
 [full list up to 3.13.1](https://github.com/MomSesImSpcl/Unity-Handbook/blob/v3.13.1/MIGRATION.md) is kept with that version.
 
+## Seventy-second follow-up: the research has its own repository
+
+3.21.0. Nothing to do, unless your own notes link into `research/`.
+
+- The folder `research/` is now [Unity-Handbook-Research](https://github.com/MomSesImSpcl/Unity-Handbook-Research), also public: `research/findings/A01.md` is
+  `findings/A01.md` there. The plugin never read these files, but every installation downloaded their 16 MB. All links in the handbook lead to the new place.
+- For contributors: proof for a rule goes into that repository, before the rule goes into the handbook.
+
 ## Seventy-first follow-up: pages without a link to Unity are gone
 
 3.20.0. Nothing to do, unless your own notes link to one of the three removed pages.
@@ -33,7 +41,7 @@ From 2.27.0 on. Nothing older asks anything of you today; the
 
 - The handbook shows only figures that were measured in Unity 6.7 (6000.7). Every rule kept its advice. About 136 rules now show a 6.7 figure. About 200 rules had
   one from Unity 6.6 only: they say which way is faster or what allocates, without a number, until it is measured again.
-- The 6.6 figures stay readable in [3.17.0](https://github.com/MomSesImSpcl/Unity-Handbook/tree/v3.17.0/numbers) and, as the record of each test, in `research/`.
+- The 6.6 figures stay readable in [3.17.0](https://github.com/MomSesImSpcl/Unity-Handbook/tree/v3.17.0/numbers) and, as the record of each test, in [Unity-Handbook-Research](https://github.com/MomSesImSpcl/Unity-Handbook-Research).
 - **Changed for IL2CPP**, because 6.7 gave another result:
   - Passing a struct by `in` pays from 32 B (1.2x), not only at 64 B.
   - One loop per mode is 2x as fast for an `int` add (was 1.2x).
@@ -103,7 +111,7 @@ From 2.27.0 on. Nothing older asks anything of you today; the
   website project was told to look at Unity packages, and a web server's C# got the Unity rules.
 - Agents that Claude starts get a short pointer to the core rules, the table "While you write C#", `search_knowledge` and
   `find_helper`. Before, they got nothing. Their first edit brings the full message, whatever the main conversation was told.
-- This file begins at 2.27.0. What was measured about the search line is in [research](research/search-line.md).
+- This file begins at 2.27.0. What was measured about the search line is in [research](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/search-line.md).
 
 ## Sixty-third follow-up: faults found by the review
 

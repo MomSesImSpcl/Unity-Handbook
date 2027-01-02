@@ -23,7 +23,7 @@ sun.layerShadowCullDistances = distances;
 | 1 and 2 | 3.3 ms | 3.1 ms | 210 |
 | 3 alone | not clear | not clear | 7,200 |
 
-The still pictures did not change ([conditions](../../research/lighting-shadow-performance/measurements.md)). Two solutions that added their own mesh LODs and LOD Cross Fade raised the GPU time to 3.8 and 4.2 ms: measure before adding them.
+The still pictures did not change ([conditions](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/lighting-shadow-performance/measurements.md)). Two solutions that added their own mesh LODs and LOD Cross Fade raised the GPU time to 3.8 and 4.2 ms: measure before adding them.
 
 **Then the content:**
 
@@ -36,4 +36,4 @@ The still pictures did not change ([conditions](../../research/lighting-shadow-p
 
 Check contact at the lowest LOD, a low sun and moving characters. [Atlas](shadow-atlas.md), [bias](shadow-bias-precision.md).
 
-Sources: UniversalRenderPipelineAsset.cs, InstanceCuller.cs, Scripting Reference `Light.layerShadowCullDistances`; [measurements](../../research/lighting-shadow-performance/measurements.md)
+Sources: UniversalRenderPipelineAsset.cs, InstanceCuller.cs, Scripting Reference `Light.layerShadowCullDistances`; [measurements](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/lighting-shadow-performance/measurements.md)

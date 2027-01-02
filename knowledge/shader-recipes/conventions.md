@@ -37,4 +37,4 @@ Unity 6.7 / Shader Graph and URP 17.7. Open when a name or unit is unclear.
 
 **Time**: `_Time.y` counts from the start of the game and gets coarse after hours. Loops: `frac(t * speed)`. A speed that changes while the effect runs jumps when it is multiplied with `t`: add up the phase in C#. One-shot effects get `age` from C# or the particle, so that pause and replay work. [Runtime control](../shader-authoring/runtime-control.md).
 
-**Values** are artistic start values, not measurements. "Rendered outside Unity" means: the formula was compiled with the D3D compiler and looked at as a picture, without Unity's lighting. How facts and values were checked: [validation](../../research/shader-authoring/validation.md).
+**Values** are artistic start values, not measurements. "Rendered outside Unity" means: the formula was compiled with the D3D compiler and looked at as a picture, without Unity's lighting. How facts and values were checked: [validation](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/shader-authoring/validation.md).

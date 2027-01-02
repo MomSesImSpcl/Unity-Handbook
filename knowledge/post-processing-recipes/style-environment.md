@@ -46,4 +46,4 @@ look.Edges(0.34f, 0.5f, "#1C2208");
 - Must stay readable: safe ground against poison; use a shape or a sign as well as the color.
 - Looks like horror: more fog light, less contrast. As a zone, use a local Volume and [local fog](environment-fog.md).
 
-Values are artistic starts, rendered on one test courtyard; [what was checked](../../research/post-processing-authoring/coverage.md).
+Values are artistic starts, rendered on one test courtyard; [what was checked](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/post-processing-authoring/coverage.md).

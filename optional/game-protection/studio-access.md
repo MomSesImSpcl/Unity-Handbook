@@ -70,4 +70,4 @@ A contractor who gets a compiled assembly can still read much of it ([code in a 
 **Check:** log in as a contractor account and list what it can read. Search the history for key patterns. Ask who could upload a build today.
 **Undo:** all of it is configuration. Splitting repositories is the only step that is costly to reverse.
 
-*Evidence: [findings](../../research/game-protection/findings/development-security.md) D-F01 to D-F38. The split table and the order for small teams are reasoning.*
+*Evidence: [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/development-security.md) D-F01 to D-F38. The split table and the order for small teams are reasoning.*

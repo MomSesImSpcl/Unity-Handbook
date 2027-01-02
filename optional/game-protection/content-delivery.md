@@ -32,7 +32,7 @@ Remote delivery is worth it for protection when content must appear at a date or
 - **Ready code:** [SignedContent.cs](templates/SignedContent.cs) for the game and [SignContent.cs](templates/SignContent.cs) for the build. Files are named by their hash, and one signed list decides which version counts. So an update that breaks off leaves the old version complete, unchanged files are not fetched again, and going back to older content is a new list with a higher version.
 - **What it does not notice:** a server that hides an update. A list for testers does not pass in the public game, because the list names game, platform and channel.
 - **The private key** is the whole protection: two copies at safe places, never in the project. If it is lost or stolen, only a new version of the game with a new public key helps.
-- For the signature use RSA: `RSA.Create()`, `ImportParameters` with modulus and exponent, `VerifyData(…, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)`. `ECDsa.Create()` and `ImportRSAPublicKey` compile, but throw on Mono and IL2CPP ([tested in Players](../../research/game-protection/benchmarks/README.md), Windows).
+- For the signature use RSA: `RSA.Create()`, `ImportParameters` with modulus and exponent, `VerifyData(…, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)`. `ECDsa.Create()` and `ImportRSAPublicKey` compile, but throw on Mono and IL2CPP ([tested in Players](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/benchmarks/README.md), Windows).
 - Check the hash on the file as you downloaded it, before Unity stores it. For LZMA bundles Unity may recompress the cached copy, so a file hash then fails on good content. For bundles that Unity downloads itself (`UnityWebRequestAssetBundle`, Addressables) only a CRC is possible. It finds damage; also in a signed manifest it does not stop a change on purpose, because a file can be padded until its 32-bit value fits.
 - Stores already do this for what they deliver (Steam, App Store, Google Play). A second check pays only for content you deliver yourself.
 - A check inside the game stops transport errors and simple exchange on the way. A person who changes the game can remove it.
@@ -76,7 +76,7 @@ Level curves, drop chances, damage tables or prices in a `ScriptableObject` stan
 
 A formula, a simulation or a balancing tool runs in the Editor and writes its results into a table. The game contains only the table. This hides **how** the values were made, never the values: a finished table is even easier to copy than a formula.
 
-**Own trial** with one price formula of five numbers, for 100 levels and 101 states of wear, so 10,100 values or 40 KB ([conditions](../../research/game-protection/benchmarks/README.md#5-a-formula-against-values-calculated-in-advance)):
+**Own trial** with one price formula of five numbers, for 100 levels and 101 states of wear, so 10,100 values or 40 KB ([conditions](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/benchmarks/README.md#5-a-formula-against-values-calculated-in-advance)):
 
 | | Formula in the game | Full table | Every 9th level and 10th state, values between them estimated |
 | :--- | ---: | ---: | ---: |
@@ -94,7 +94,7 @@ A formula, a simulation or a balancing tool runs in the Editor and writes its re
 
 ### What checking and decrypting cost
 
-**Measured** in Unity 6000.7 on one desktop PC, one LZ4 bundle of 43 MiB with 8 textures, file cache warm ([conditions](../../research/game-protection/benchmarks/README.md#2-cost-of-checking-and-decrypting-a-bundle)):
+**Measured** in Unity 6000.7 on one desktop PC, one LZ4 bundle of 43 MiB with 8 textures, file cache warm ([conditions](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/benchmarks/README.md#2-cost-of-checking-and-decrypting-a-bundle)):
 
 | Way | IL2CPP | CoreCLR | Additional peak memory | Garbage per load |
 | :--- | ---: | ---: | ---: | ---: |
@@ -108,7 +108,7 @@ A formula, a simulation or a balancing tool runs in the Editor and writes its re
 
 So check a downloaded bundle **once after the download**, not at each load, and keep the cryptography of .NET under IL2CPP away from everything a player waits for. Most of the stream's extra time is the decryption: about 100 ms for this bundle, against 14 ms for the same reads from a plain `FileStream`.
 
-**While the game runs** ([measured](../../research/game-protection/benchmarks/README.md#2-cost-of-checking-and-decrypting-a-bundle), same bundle): loaded asynchronously, the longest frame was 0.8 ms with the encrypted and with the plain file under IL2CPP, 2.1 and 1.4 ms under CoreCLR, with single frames up to 15 ms in both. Loaded synchronously, it was 122 and 127 ms instead of 35 ms. A small scene of 1.8 MB took no longer from an encrypted bundle, and its longest frame (12 to 14 ms, the activation) was the same. Phones and slow disks were not measured: measure on the weakest target device.
+**While the game runs** ([measured](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/benchmarks/README.md#2-cost-of-checking-and-decrypting-a-bundle), same bundle): loaded asynchronously, the longest frame was 0.8 ms with the encrypted and with the plain file under IL2CPP, 2.1 and 1.4 ms under CoreCLR, with single frames up to 15 ms in both. Loaded synchronously, it was 122 and 127 ms instead of 35 ms. A small scene of 1.8 MB took no longer from an encrypted bundle, and its longest frame (12 to 14 ms, the activation) was the same. Phones and slow disks were not measured: measure on the weakest target device.
 
 ## Before you choose
 
@@ -120,4 +120,4 @@ So check a downloaded bundle **once after the download**, not at each load, and 
 **Check:** without entitlement, a request for an unreleased file fails; an expired address fails; a changed manifest is refused; the game starts offline as planned.
 **Undo:** build the content into the Player again, or publish the previous catalog.
 
-*Evidence: [findings](../../research/game-protection/findings/assets.md) S-F03, S-F06, S-F08 to S-F26, [integrity](../../research/game-protection/findings/integrity.md) I-F17, [watermarking](../../research/game-protection/findings/watermarking.md) W-F01 to W-F03. Patch size, traffic and encrypted preload are reasoning.*
+*Evidence: [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/assets.md) S-F03, S-F06, S-F08 to S-F26, [integrity](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/integrity.md) I-F17, [watermarking](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/watermarking.md) W-F01 to W-F03. Patch size, traffic and encrypted preload are reasoning.*

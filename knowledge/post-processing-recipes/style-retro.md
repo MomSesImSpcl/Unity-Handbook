@@ -41,4 +41,4 @@ The look comes from the assets and the resolution, not from a grade.
 
 Leave out bloom, grain and tone mapping when the palette must be exact: all three create new colors.
 
-Values are artistic starts, rendered on one test courtyard; [what was checked](../../research/post-processing-authoring/coverage.md).
+Values are artistic starts, rendered on one test courtyard; [what was checked](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/post-processing-authoring/coverage.md).

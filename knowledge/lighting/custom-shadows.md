@@ -41,6 +41,6 @@ float PenumbraWidth(float receiver, float blocker, float lightWidth)
 - Fewer samples with noise need TAA or an own history; reset it on camera cuts and when the light moves, or shadows smear.
 - Variance maps leak light where two casters overlap; exponential ones overflow in half precision; moment maps need the published bias. All need an extra blur pass and 4–16 bytes per texel.
 
-Ray-traced and virtual shadow maps: [notes for own renderers](../../research/lighting-shadow-performance/custom-renderers.md).
+Ray-traced and virtual shadow maps: [notes for own renderers](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/lighting-shadow-performance/custom-renderers.md).
 
 Sources: ShadowUtils.cs, UniversalRenderPipeline.cs; [NVIDIA PCSS](https://developer.download.nvidia.com/whitepapers/2008/PCSS_Integration.pdf), [variance maps](https://developer.nvidia.com/gpugems/gpugems3/part-ii-light-and-shadows/chapter-8-summed-area-variance-shadow-maps), [moment maps](https://momentsingraphics.de/I3D2015.html)

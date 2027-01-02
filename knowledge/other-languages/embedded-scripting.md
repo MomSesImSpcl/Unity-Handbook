@@ -18,12 +18,12 @@ The pick depends on the scripting backend. Measured in 6000.7.1f1 Windows x64 pl
 | create a state, compile `nbody` | 1.99 | 0.27 | 0.24 | 0.16 |
 
 - **Numeric code compiled to WebAssembly**: [WaaS](https://github.com/ruccho/WaaS) 0.5.0 (MIT) took 19-49% of xLua's time on IL2CPP; on CoreCLR it beat NuLua on `fib` and `mandelbrot` only. A loop of C# calls took 2.6x xLua's time and 1.6x NuLua's.
-- **WaaS with game functions registered as `ExternalFunctionDelegate`**, not with `CoreBinder` as in the line above: a third of the time per call on IL2CPP, 0.4x on CoreCLR. Then a mod with many small calls took 0.24x / 0.53x of Lua-CSharp's time (IL2CPP / CoreCLR), and with the data passed as arrays 0.16x / 0.5x ([figures](../../research/findings/MOD1.md)).
+- **WaaS with game functions registered as `ExternalFunctionDelegate`**, not with `CoreBinder` as in the line above: a third of the time per call on IL2CPP, 0.4x on CoreCLR. Then a mod with many small calls took 0.24x / 0.53x of Lua-CSharp's time (IL2CPP / CoreCLR), and with the data passed as arrays 0.16x / 0.5x ([figures](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/findings/MOD1.md)).
 - **Keep hot math in C#**: on IL2CPP the same `mandelbrot` takes 0.89 ms in C#, 11x less than the fastest engine. Batch the calls across the border ([Lua rule 3](lua.md)).
 
 ## Scripts from strangers: what to switch on
 
-Both engines run without limits until you set them. Tried with hostile mods in IL2CPP and CoreCLR players ([all cases](../../research/findings/MOD1.md)); a trial, not a proof.
+Both engines run without limits until you set them. Tried with hostile mods in IL2CPP and CoreCLR players ([all cases](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/findings/MOD1.md)); a trial, not a proof.
 
 - **Lua-CSharp**
   - Open only the libraries you need: never `io`, `os`, `debug`; remove `load`, `loadfile`, `dofile`.

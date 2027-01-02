@@ -25,4 +25,4 @@ Do not multiply reflections with the diffuse ambient occlusion, and do not expec
 
 Check the update spike and the steady cost separately, with several changed probes, a walk through a door and a camera cut.
 
-Sources: [Unity probe performance](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/reflections/ref-probe-performance); ReflectionProbeManager.cs; [findings](../../research/lighting-shadow-performance/findings.md). Atlas figures are calculated.
+Sources: [Unity probe performance](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/reflections/ref-probe-performance); ReflectionProbeManager.cs; [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/lighting-shadow-performance/findings.md). Atlas figures are calculated.

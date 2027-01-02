@@ -18,7 +18,8 @@ constraints and memory budgets on low-end hardware.
 **Unity version:** the rules describe Unity 6000.7 (Unity 6.7, C# 9.0), named in
 `plugin.config.json` under `unity`; v2.16.0 is the last release for Unity 6.6.
 The target moves to a newer Unity version only after its rules are rechecked
-against the sources in `research/sources.md`, by the owner's decision, not
+against the sources in
+[sources.md](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/sources.md), by the owner's decision, not
 automatically with each Unity release. At session start
 the plugin gives Claude a one-line project profile: the project's Unity version,
 the scripting backend set per platform, whether Burst and Entities are installed,
@@ -84,7 +85,7 @@ combine, and [foundations](knowledge/shader-authoring/INDEX.md) with start value
 look and a render, look, fix routine. Ask in everyday words ("make the lake look cartoony with
 foam at the shore"); Claude searches for the matching recipe. [Copy-ready shaders and scripts](templates/shaders/)
 cover URP lit, unlit, toon, sprite, particle, Canvas UI and full screen. What was checked in Unity
-and what was not: [research notes](research/shader-authoring/README.md).
+and what was not: [research notes](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/shader-authoring/README.md).
 
 ## Skills
 
@@ -170,7 +171,7 @@ scale), each page once per session; code that no player notices stays quiet.
 Unasked, Claude builds only the basic response with what the project has and names
 further ideas in one line. Every value is marked as a start value, an engine fact or
 measured with players. What was tested, and what only a person can judge:
-[research](research/game-feel/README.md).
+[research](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-feel/README.md).
 
 ### Particle and VFX creation (Unity 6.7)
 
@@ -185,7 +186,7 @@ production presets. Existing performance rules remain authoritative.
 Ask in everyday words ("make it snow", "the explosion looks flat"); Claude
 searches for the pages it needs. Effects are
 checked by eye with [EffectCapture](utilities/Packages/com.momsesimspcl.utilities/Editor/EffectCapture.cs), which renders a
-prefab at several times. What was tested: [coverage](research/particles/coverage.md).
+prefab at several times. What was tested: [coverage](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/particles/coverage.md).
 
 ### Looks and screen effects
 
@@ -196,7 +197,7 @@ gives light, fog and colour values that are visible, one own trait, and what to
 change if the picture is too much of something. [PostLook](utilities/Packages/com.momsesimspcl.utilities/Editor/URP/PostLook.cs)
 builds a look and takes a picture, so the agent looks at the result and corrects
 it. Own effects start from the tested files `templates/PostEffect*`. What was
-rendered: [coverage](research/post-processing-authoring/coverage.md).
+rendered: [coverage](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/post-processing-authoring/coverage.md).
 
 ### Lighting a scene
 
@@ -207,7 +208,7 @@ and looked at. One page gives the formula for how bright a lamp must be at which
 distance. [LightLook](utilities/Packages/com.momsesimspcl.utilities/Editor/URP/LightLook.cs) sets the lights and saves a before and
 an after picture; [LightMotion](utilities/Packages/com.momsesimspcl.utilities/Runtime/Components/LightMotion.cs) and
 [DayNight.cs](templates/DayNight.cs) move light while the game runs. What was
-rendered and what was not: [research](research/lighting-recipes/README.md).
+rendered and what was not: [research](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/lighting-recipes/README.md).
 
 ### Slow lights and shadows
 
@@ -216,7 +217,7 @@ rendered and what was not: [research](research/lighting-recipes/README.md).
 setting to change, how much it saved in a test and what it does to the picture.
 The rule is one setting, then measure, then code. The figures come from one
 desktop PC (GTX 1080 Ti); phones were not measured:
-[measurements](research/lighting-shadow-performance/measurements.md).
+[measurements](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/lighting-shadow-performance/measurements.md).
 
 ### Optional content
 
@@ -327,10 +328,10 @@ In Codex, which runs no hooks of this plugin, also add this line to the project'
 unity-handbook.json: before changing code, assets, build or release settings, read them with the game-protection skill."
 
 To remove the module, delete `optional/game-protection/`, `skills/game-protection/`,
-`research/game-protection/`, `hooks/session-protection.cjs` with its entry in `hooks/hooks.json`,
+`hooks/session-protection.cjs` with its entry in `hooks/hooks.json`,
 `scripts/validate-game-protection.cjs` with the line that runs it in `.github/workflows/validate.yml`, and what this
 README and `AGENTS.md` say about it. What is documented, measured, only claimed by a vendor or open:
-[research](research/game-protection/README.md).
+[research](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/README.md).
 
 ### Project settings (optional)
 
@@ -525,7 +526,7 @@ installed. Two more hooks point it to the topics:
   in a Unity project: search the topics with `search_knowledge` first, or open
   `knowledge/INDEX.md` if that tool is missing (see [Knowledge
   search](#knowledge-search-with-knowledge-index-recommended)). Outside a Unity
-  project it says nothing. [Measured](research/search-line.md).
+  project it says nothing. [Measured](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/search-line.md).
 - `hooks/asset-route.cjs` (`PostToolUse`) reacts to edits of Unity asset files
   such as `.anim`, `.controller`, `.shadergraph`, `.vfx` or `.inputactions` and
   names the topic files of that area, at most once per area and session (marker

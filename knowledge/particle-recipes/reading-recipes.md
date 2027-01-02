@@ -2,7 +2,7 @@
 
 All recipes target **Unity 6.7 (6000.7)**. VFX Graph alternatives target the **17.7** package family with a compatible renderer/device. Built-in Particle System variants need no VFX Graph package; use a material for the project's Built-in/URP/HDRP pipeline. Check 2D Renderer and UI separately. [Choose implementation](../particle-authoring/implementation.md).
 
-**Evidence**: recipe settings are **suggested starting values**, written for composition and iteration. Linked documentation supports module behavior, not proof of the complete preset. A source-extracted setting must name its asset/revision; a tutorial value must name its demonstration/version; derived equations are labeled. Runtime/visual verification applies only to the exact cases in the [coverage report](../../research/particles/coverage.md), not automatically to every variation.
+**Evidence**: recipe settings are **suggested starting values**, written for composition and iteration. Linked documentation supports module behavior, not proof of the complete preset. A source-extracted setting must name its asset/revision; a tutorial value must name its demonstration/version; derived equations are labeled. Runtime/visual verification applies only to the exact cases in the [coverage report](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/particles/coverage.md), not automatically to every variation.
 
 Unless a recipe overrides it: one world unit = 1 m, uniform scale, perspective gameplay camera 3–10 m away, a 1–2 m stylized/semi-realistic effect. Adjust for orthographic size, target resolution, exposure and project palette. A realistic variant needs suitable painted/baked art; procedural discs alone do not supply realistic smoke.
 

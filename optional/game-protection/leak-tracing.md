@@ -60,4 +60,4 @@ A match is a reason to look, never proof. Next steps: [clones and law](clones-an
 **Check:** film the screen with a phone, compress the clip, crop it to half: can you still read the number and find the right line in the list? Turn the mark off for release builds and search the release for the code.
 **Undo:** the overlay belongs to an assembly with a define constraint for test builds. Delete the list at its end date.
 
-*Evidence: [findings](../../research/game-protection/findings/watermarking.md) W-F01 to W-F16. "Survives" and "fails" for visible marks, builds and differences are reasoning. The invisible picture marks were tested by others on still images.*
+*Evidence: [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/watermarking.md) W-F01 to W-F16. "Survives" and "fails" for visible marks, builds and differences are reasoning. The invisible picture marks were tested by others on still images.*

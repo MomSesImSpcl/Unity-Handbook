@@ -31,4 +31,4 @@ Unity 6.7 / URP 17.7. Rendered values for whole scenes and what to change when i
 - [Patterns: leaves, blinds, windows; fakes](cookies-and-fake-light.md)
 - [2D moods: torches, night, evening, alarm](2d-light-moods.md)
 
-[What was rendered and what was not](../../research/lighting-recipes/README.md)
+[What was rendered and what was not](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/lighting-recipes/README.md)

@@ -62,4 +62,4 @@ Basis: D documented, R reasoning; test on real devices.
 **Check:** clean install on a machine that never had the game; start offline; start with the service blocked; start under Proton; start with a screen reader and an overlay; account without the game is refused by the server.
 **Undo:** each measure is a switch in the store or one component in the game. Keep the build without it ready.
 
-*Evidence: [findings](../../research/game-protection/findings/integrity.md) I-F01 to I-F18, [server authority](../../research/game-protection/findings/server-authority.md) V-F13, V-F14. The EV statement (I-F09) was read in a search summary only.*
+*Evidence: [findings](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/integrity.md) I-F01 to I-F18, [server authority](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/game-protection/findings/server-authority.md) V-F13, V-F14. The EV statement (I-F09) was read in a search summary only.*

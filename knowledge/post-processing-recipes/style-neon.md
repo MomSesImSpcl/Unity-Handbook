@@ -37,4 +37,4 @@ look.Edges(0.18f, 0.6f, "#0A1A2A");
 
 **Retro future**: Clean science fiction with temperature 14, `Split("#7A6E8C", "#B08A5A")`, saturation 6; screens get [CRT lines](screen-styles.md).
 
-Values are artistic starts, rendered on one test courtyard; [what was checked](../../research/post-processing-authoring/coverage.md).
+Values are artistic starts, rendered on one test courtyard; [what was checked](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/post-processing-authoring/coverage.md).

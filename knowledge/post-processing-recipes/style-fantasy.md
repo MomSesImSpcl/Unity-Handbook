@@ -45,4 +45,4 @@ look.Edges(0.3f, 0.55f, "#E9D4FF", light: 1.7f);
 - Must stay readable: the hero. Blur only what is far: `look.Focus(5.5f, 70, 2.2f)`.
 - White sheet: threshold 0.6 or fog 0.01. Gray instead of pastel: saturation +10.
 
-Values are artistic starts, rendered on one test courtyard; [what was checked](../../research/post-processing-authoring/coverage.md).
+Values are artistic starts, rendered on one test courtyard; [what was checked](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/post-processing-authoring/coverage.md).

@@ -12,7 +12,7 @@ Unity 6.7 / URP 17.7. Open when sun shadows look blocky or pixelated, flicker, j
 
 - **One cascade uses the full map; 2, 3 and 4 all get tiles of half the edge.** So 4 costs no resolution over 2, only caster draws: every cascade draws its casters again (1 → 4 in a test: 369 → 719 casters, GPU +0.13 ms).
 - A small scene, a view from above or a fixed camera distance often needs one cascade.
-- **Max Distance is the strongest setting**: 200, 80 and 30 m gave 1,184, 719 and 123 casters ([conditions](../../research/lighting-shadow-performance/measurements.md)).
+- **Max Distance is the strongest setting**: 200, 80 and 30 m gave 1,184, 719 and 123 casters ([conditions](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/lighting-shadow-performance/measurements.md)).
 
 **Crawling edges.** URP fits each cascade to a sphere, so its size does not change when the camera turns. Look for these causes: the sun turns every frame (turn it in steps, or fade between steps), Max Distance or the field of view is animated, leaves move in the wind, the map is simply too coarse.
 
@@ -22,4 +22,4 @@ Unity 6.7 / URP 17.7. Open when sun shadows look blocky or pixelated, flicker, j
 
 Check a slow walk, a turn, a low sun, the borders between cascades and a camera cut.
 
-Sources: UniversalRenderPipelineAsset.cs, ShadowUtils.cs; [Microsoft on cascades](https://learn.microsoft.com/en-us/windows/win32/dxtecharts/cascaded-shadow-maps); [measurements](../../research/lighting-shadow-performance/measurements.md)
+Sources: UniversalRenderPipelineAsset.cs, ShadowUtils.cs; [Microsoft on cascades](https://learn.microsoft.com/en-us/windows/win32/dxtecharts/cascaded-shadow-maps); [measurements](https://github.com/MomSesImSpcl/Unity-Handbook-Research/blob/main/lighting-shadow-performance/measurements.md)

@@ -94,7 +94,7 @@ function checkFiles() {
   check('the search marker leaves the module out', folders.every(f => path.relative(path.join(ROOT, f), path.join(ROOT, MODULE)).startsWith('..')), folders.join(', '));
   const pages = walk(MODULE).filter(f => f.endsWith('.md'));
   const links = (f) => [...read(f).replace(/^```[\s\S]*?^```/gm, '').matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)].map(m => m[1]).filter(t => !/^[a-z]+:/i.test(t));
-  const broken = [...pages, ...walk(SKILL), ...walk('research/game-protection')].filter(f => f.endsWith('.md'))
+  const broken = [...pages, ...walk(SKILL)].filter(f => f.endsWith('.md'))
     .flatMap(f => links(f).filter(t => !fs.existsSync(path.join(ROOT, path.dirname(f), t))).map(t => `${f}: ${t}`));
   check('links resolve', !broken.length, broken.join('; '));
   // Plain names, no links: the pages of the general knowledge have to exist, but nothing may lead from there to here.
@@ -258,7 +258,7 @@ async function checkSearch() {
 /** Removes the module from a copy of the plugin, and in a second one damages it: the plugin must go on without it. */
 async function checkRemoval() {
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-handbook-without-'));
-  for (const e of fs.readdirSync(ROOT)) if (!['.git', '.claude', 'research', 'node_modules'].includes(e)) fs.cpSync(path.join(ROOT, e), path.join(copy, e), { recursive: true });
+  for (const e of fs.readdirSync(ROOT)) if (!['.git', '.claude', 'node_modules'].includes(e)) fs.cpSync(path.join(ROOT, e), path.join(copy, e), { recursive: true });
   const cwd = project(setting({ build: true }));
   const start = (hook) => node(`hooks/${hook}.cjs`, copy, JSON.stringify({ session_id: `protection-${process.pid}-removed`, cwd, source: 'startup' }));
   fs.rmSync(path.join(copy, MODULE, 'switches.md'));
@@ -279,8 +279,8 @@ async function checkRemoval() {
     }
   };
   const [without, as] = await Promise.all([errors(copy), errors(ROOT)]);
-  // Errors the plugin has with the module too are not its fault, and links into research/ are missing only because the copy leaves that out.
-  const added = without.filter(e => !as.includes(e) && !/broken link .*research\//.test(e));
+  // Errors the plugin has with the module too are not its fault.
+  const added = without.filter(e => !as.includes(e));
   for (const d of [copy, cwd]) fs.rmSync(d, { recursive: true, force: true });
   check('the plugin validates without the module as well as with it', !added.length, added.join('; '));
 }
