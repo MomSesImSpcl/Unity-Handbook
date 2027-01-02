@@ -2,6 +2,8 @@
 
 Measurements behind the rules of the [CoreCLR player](../knowledge/coding/coreclr-player.md), for doubts about a rule. You do not need them to apply it. Figures: 6000.7.1f1 Windows x64 release players, CoreCLR with stripping Disabled against Mono and IL2CPP Master, i7-5930K; single-method micro-loops, so they move with code shape.
 
+Loops, data layout, lookups, garbage and calls side by side with IL2CPP: [CoreCLR against IL2CPP](coreclr-il2cpp.md).
+
 ## JIT warm-up
 
 - **JIT warm-up**: a method with a loop starts as quick-JIT code; a 4,096-element integer loop ran 3.6-5x slower than its optimized form, calls 1 and 3 cost 45x and 90x (compiles included). Called once per frame it reached full speed from call 68 (about 1.1 s at 60 fps), back to back after 0.2-0.7 s, then ran 12% faster than IL2CPP Master (3.0 against 3.4 µs). `[MethodImpl((MethodImplOptions)512)]` (`AggressiveOptimization`, absent from the .NET Standard 2.1 reference but honoured) compiles one method optimized at its first call (about 0.23 ms, no dynamic PGO); `DOTNET_TC_QuickJitForLoops=0` does so for every loop method. Time only warmed code.

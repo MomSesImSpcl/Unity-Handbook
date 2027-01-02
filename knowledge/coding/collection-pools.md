@@ -7,21 +7,21 @@ For temporary lists, dictionaries, sets, arrays and byte buffers on hot paths. P
 ```csharp
 // Don't `new` temporary containers either: the framework ships static pools, and what you get you must return
 using (ListPool<Enemy>.Get(out var tmp)) { /* tmp is returned when the using ends: safe only if nothing else (a job, a callback, pending async work) still holds it, since the pool can hand it out again at once */ }
-// Same family: DictionaryPool / HashSetPool / GenericPool; for byte[] and similar use System.Buffers.ArrayPool<T>.Shared (Mono re-allocates its arrays after every GC, IL2CPP players a 64 KB byte[] after some: keep per-frame buffers resident; for reference-type arrays clear the used slots before Return, default clearArray: false, or they keep object graphs alive)
+// Same family: DictionaryPool / HashSetPool / GenericPool; for byte[] and similar use System.Buffers.ArrayPool<T>.Shared (Mono re-allocates its arrays after every GC, IL2CPP after some: keep per-frame buffers resident; for reference-type arrays clear the used slots before Return, default clearArray: false, or they keep object graphs alive)
 ```
 
 Main thread only: `UnityEngine.Pool` (the collection pools `ListPool<T>`, `DictionaryPool`, `HashSetPool` and `GenericPool`, and `ObjectPool<T>` and `LinkedPool<T>`) is not thread-safe.
 
 ## Which buffer for which size
 
-- **Tiered buffer strategy**: ≤512 B uses `stackalloc` (a sound default; bound larger buffers and recursion by the thread's stack: job workers 1 MB on Windows x64 and unknown elsewhere, Web 512 KB with silent overflow, IL2CPP threads on Android, Linux and macOS ignore `maxStackSize`); medium uses `ArrayPool<T>.Shared` rent/return (on Mono it re-allocates after every GC, on IL2CPP a 64 KB `byte[]` after some, so per-frame buffers stay resident); very large and long-lived uses a one-time pre-allocation plus reuse. A shared helper can hold the thresholds and the pooled and pre-allocated tiers, not the `stackalloc` tier: its memory lives until the allocating method returns and cannot be passed out, so the caller allocates it, and async and iterator methods cannot use it.
+- **Tiered buffer strategy**: ≤512 B uses `stackalloc` (a sound default; bound larger buffers and recursion by the thread's stack: job workers 1 MB on Windows x64 and unknown elsewhere, Web 512 KB with silent overflow, IL2CPP threads on Android, Linux and macOS ignore `maxStackSize`); medium uses `ArrayPool<T>.Shared` rent/return (it re-allocates after every GC on Mono and after some on IL2CPP, so per-frame buffers stay resident); very large and long-lived uses a one-time pre-allocation plus reuse. A shared helper can hold the thresholds and the pooled and pre-allocated tiers, not the `stackalloc` tier: its memory lives until the allocating method returns and cannot be passed out, so the caller allocates it, and async and iterator methods cannot use it.
 - **Never `stackalloc` inside a loop body**, whatever the size: the memory is freed only when the method returns, so allocate once before the loop and reuse the span.
 - **Return rented arrays in `finally`**, and only when nothing else (a job, a callback, pending async I/O, a span or pointer) can still hold the buffer: after `Return` the pool can hand it out at once, and the data is corrupted silently.
 - **Copies, clears and fills**: small block copies and array copy, clear and fill APIs per backend: [block copies, clears and fills](block-copies.md).
 
 ## Limits of `ArrayPool<T>.Shared`
 
-**`ArrayPool<T>.Shared` in Unity**: on Mono it trims after GCs, so steady rent/return re-allocates after collections (6000.7.1f1 IL2CPP players kept 1 KB and 64 KB `byte[]` through 10 forced GCs); arrays over 1,048,576 elements are never pooled; a second array of a size held at once per thread costs locks. Per-frame main-thread buffers: a resident buffer or a hand pool. The 64 KB `byte[]` that IL2CPP players re-allocated after some GCs was measured in 6000.6 ([limits](garbage.md#arraypooltshared)). A rented array can be longer than you asked for: slice it to the real length with a `Span` ([three-tier buffers](buffers.md)).
+**`ArrayPool<T>.Shared` in Unity**: on Mono it trims after GCs, so steady rent/return re-allocates after collections; on IL2CPP it does so after some (a 64 KB `byte[]` after 2-3% of automatic collections in 6000.7.1f1), on CoreCLR it kept every array. Arrays over 1,048,576 elements are never pooled on IL2CPP and Mono; a second array of a size held at once per thread costs locks. Per-frame main-thread buffers: a resident buffer or a hand pool ([limits](garbage.md#arraypooltshared)). A rented array can be longer than you asked for: slice it to the real length with a `Span` ([three-tier buffers](buffers.md)).
 
 ## Slots that hold references
 

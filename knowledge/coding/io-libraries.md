@@ -29,7 +29,7 @@ Measured in 6000.7.1f1 IL2CPP and CoreCLR players, files in the OS cache, so no 
 
 - UTF-8 lines 3.6x (Mono) and 1.6x (IL2CPP) faster than `StreamReader.ReadLine`, 0 B per line. .NET Standard 2.1; NuGetForUnity.
 - **Not for everything**: `ReadToEnd` is only 1.3-1.4x faster and allocates more; its char-line reader is slower than `StreamReader` on Mono.
-- Each reader rents 64 KB from `ArrayPool<byte>.Shared`: re-allocated after every GC on Mono, after most forced and some automatic GCs in IL2CPP Windows x64 players of 6000.6 (not in 6000.7.1f1: [limits](garbage.md#arraypooltshared)).
+- Each reader rents 64 KB from `ArrayPool<byte>.Shared`: re-allocated after every GC on Mono, after some GCs in IL2CPP Windows x64 players, never in CoreCLR ones ([limits](garbage.md#arraypooltshared)).
 
 ## Compression: NativeCompressions
 

@@ -1,12 +1,12 @@
 # Memory access: random lookups, prefetch, index or reference, strides, buffer offsets, code cache
 
-For loops that jump through memory instead of walking one array from start to end. Layout first: [data layout](data-layout.md). All figures are from Windows x64 players on a Haswell-E desktop CPU.
+For loops that jump through memory instead of walking one array from start to end. Layout first: [data layout](data-layout.md). All figures are from Windows x64 players on a Haswell-E desktop CPU, those for CoreCLR from 6000.7.1f1 ([numbers](../../numbers/coreclr-il2cpp.md#links-strides-and-offsets)).
 
 ## Links between elements: index or reference
 
-- An `int` index into a struct array beat a class reference past L2 on Mono and IL2CPP: 1.2-1.8x in random order; in allocation order 1.1x on Mono and 3.2x on IL2CPP ([numbers](../../numbers/memory-access.md#links-between-elements)). In L1 class nodes won only on Mono in allocation order (1.8x).
+- An `int` index into a struct array beat a class reference past L2 on every backend: 1.2-2.2x in random order; in allocation order 1.1x on Mono, 1.2x on CoreCLR and about 3x on IL2CPP ([numbers](../../numbers/memory-access.md#links-between-elements)). In L1 a class node is the faster link: a walk over 512 nodes took 2.3x as long by index on CoreCLR and 1.5x on IL2CPP (6000.7.1f1); on Mono class nodes won there only in allocation order (1.8x).
 - Untimed on Apple, whose cores speed up reference chasing, not index walks.
-- **Packed indices**: `ushort` was fastest on both backends. A 24-bit index read with `Unsafe.ReadUnaligned<uint>` plus a mask cost 1.1-1.2x an `int` index on IL2CPP but 5.5-6.2x on Mono (three byte loads 1.8-1.9x).
+- **Packed indices**: `ushort` was as fast as `int` on CoreCLR and IL2CPP or faster. A 24-bit index read with `Unsafe.ReadUnaligned<uint>` plus a mask cost 1.1-1.2x an `int` index on IL2CPP, 1.5x on CoreCLR but 5.5-6.2x on Mono (three byte loads 1.8-1.9x).
 
 ## Many independent random lookups in Burst
 
@@ -26,13 +26,13 @@ For a frame that performs many independent random lookups (hash probes, tree des
 
 ## Power-of-two strides and row widths
 
-- Pad power-of-two row widths and chunk strides that a loop walks across rows (down a column) when the touched lines fit L1 or L2. Such strides cost while the touched lines would fit a cache level: every 256th against every 257th `int` cost 3.4-4x over 32 KB of lines, 1.8x over 128 KB and nothing past L2 (Windows x64 Mono and IL2CPP Master players, 32 KB L1D and 256 KB L2; IL2CPP Release not timed; [numbers](../../numbers/memory-access.md#strides-and-offsets)).
+- Pad power-of-two row widths and chunk strides that a loop walks across rows (down a column) when the touched lines fit L1 or L2. Such strides cost while the touched lines would fit a cache level: every 256th against every 257th `int` cost 3.4-4x over 32 KB of lines, 1.8x over 128 KB and nothing past L2 (Windows x64 Mono and IL2CPP Master players, 32 KB L1D and 256 KB L2; IL2CPP Release not timed; [numbers](../../numbers/memory-access.md#strides-and-offsets)); on CoreCLR 3.1x and 2.1x.
 - Binary search over 2^20 elements cost 1.10-1.15x as much as over 2^20 + 123.
 
 ## Two buffers read and written in step
 
-- Keep buffers read and written in step off small positive offsets: in a forward `dst[i] = f(src[i])` loop a destination 4-16 bytes after the source modulo 4 KB cost 12-20% on Mono and IL2CPP (4K aliasing). Equal offsets and offsets of 64 bytes or more cost nothing; other loop shapes not timed ([numbers](../../numbers/memory-access.md#strides-and-offsets)).
-- Unity's allocators put equal-size buffers at equal offsets modulo 4 KB (managed arrays of 2-4 KB, `UnsafeUtility.Malloc`, `NativeArray` Persistent and Temp; not TempJob), so two whole buffers of equal size from one of these allocators, walked from index 0, are fine. A destination slice that starts 4-16 bytes further in than the source slice is not.
+- Keep buffers read and written in step off small positive offsets: in a forward `dst[i] = f(src[i])` loop a destination 4-16 bytes after the source modulo 4 KB cost 12-20% on Mono and IL2CPP and about 28% on CoreCLR and IL2CPP in 6000.7.1f1 (4K aliasing). Equal offsets and offsets of 64 bytes or more cost nothing; other loop shapes not timed ([numbers](../../numbers/memory-access.md#strides-and-offsets)).
+- Unity's allocators (managed arrays on IL2CPP and Mono, not on CoreCLR) put equal-size buffers at equal offsets modulo 4 KB (managed arrays of 2-4 KB, `UnsafeUtility.Malloc`, `NativeArray` Persistent and Temp; not TempJob), so two whole buffers of equal size from one of these allocators, walked from index 0, are fine. A destination slice that starts 4-16 bytes further in than the source slice is not.
 
 ## Code cache
 

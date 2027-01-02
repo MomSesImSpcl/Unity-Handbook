@@ -3,6 +3,24 @@
 From 2.27.0 on. Nothing older asks anything of you today; the
 [full list up to 3.13.1](https://github.com/MomSesImSpcl/Unity-Handbook/blob/v3.13.1/MIGRATION.md) is kept with that version.
 
+## Sixty-seventh follow-up: CoreCLR figures for the coding pages
+
+3.17.0. No page moved and no heading changed.
+
+- 31 pages about loops, data layout, lookups, garbage, copies and calls now say what holds in a CoreCLR player, measured on Unity 6000.7.1f1. All figures
+  next to IL2CPP: `numbers/coreclr-il2cpp.md`. What was not measured says so.
+- **Worth checking if you also ship CoreCLR**:
+  - A reference field that overlaps a value field in an explicit layout throws `TypeLoadException` there, and a struct that holds a reference does not keep
+    its declaration order.
+  - Random branches in hot loops stay branches: bit masks for min, abs and sort keys ran 4-6x faster.
+  - Structs of 64 B and more: add in place, `a = a + b` cost 11x and more.
+  - Hand-written hash tables for `int` keys and hand-written sorts gain little or nothing there.
+- **Changed for IL2CPP**, after repeating the tests on 6000.7.1f1:
+  - `ArrayPool<T>.Shared` does drop arrays after some collections, also in 6000.7.
+  - In a loop a small `byte` table copied into a local beats bit arithmetic.
+  - Returning a struct by value cost no more than `out`.
+  - Leave the first slot of a padded per-thread array unused: it shares a line with the array's length.
+
 ## Sixty-sixth follow-up: request guard and mod loader are in the package
 
 3.16.0. Nothing to do for existing copies: they keep working.
